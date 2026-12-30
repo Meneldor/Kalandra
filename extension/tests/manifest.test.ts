@@ -5,7 +5,7 @@ import { Host } from "../src/app/host.ts";
 import { AddressError } from "../src/trade-site.ts";
 import { EXTENSION_ID } from "@ipc/browser-link";
 import { createHash } from "node:crypto";
-import { buildFor, manifestOf } from "../manifest.ts";
+import { buildFor, type Manifest, manifestOf } from "../manifest.ts";
 
 const read = (file: string) =>
   readFileSync(path.resolve(import.meta.dirname, "..", file), "utf8");
@@ -47,7 +47,7 @@ describe("the manifest", () => {
   });
 });
 
-describe("the two builds", () => {
+describe("the builds", () => {
   const { scripts } = JSON.parse(read("package.json")) as {
     scripts: Record<string, string>;
   };
@@ -58,26 +58,66 @@ describe("the two builds", () => {
     return buildFor(args);
   };
 
-  it("adds only the version to the manifest of the released one", () => {
+  it("adds only the version to the manifest of the one for Chrome", () => {
     const build = buildOf("build");
     expect(build.folder).toBe("dist");
     const built = manifestOf(build, manifest, "1.2.3");
     expect(built).toEqual({ ...manifest, version: "1.2.3" });
   });
 
-  it("adds the test site too for development, in a folder of its own", () => {
-    const build = buildOf("build:dev");
-    expect(build.folder).toBe("dist-dev");
+  it("asks for the same permissions and pages in Firefox", () => {
+    const build = buildOf("build:firefox");
+    expect(build.folder).toBe("dist-firefox");
+    const built = manifestOf(build, manifest, "1.2.3");
+    expect(built).toMatchObject({
+      version: "1.2.3",
+      permissions: manifest.permissions,
+      host_permissions: manifest.host_permissions,
+      content_scripts: manifest.content_scripts,
+    });
+  });
+
+  it("gives Firefox no key and no service worker, and its own fields", () => {
+    const built = manifestOf(buildOf("build:firefox"), manifest, "1.2.3");
+    // As build.ts writes it
+    const written = JSON.parse(JSON.stringify(built)) as Manifest;
+    expect(written).not.toHaveProperty("key");
+    expect(written).not.toHaveProperty("minimum_chrome_version");
+    expect(written.background).toEqual({
+      scripts: ["background.js"],
+      type: "module",
+    });
+    expect(written).toMatchObject({
+      browser_specific_settings: {
+        gecko: { id: "extension@kalandra.ashoal.com" },
+      },
+    });
+  });
+
+  it("lets the extension reach the app without encryption in Firefox", () => {
+    const built = manifestOf(buildOf("build:firefox"), manifest, "1.2.3");
+    expect(built).toHaveProperty("content_security_policy", {
+      extension_pages: expect.not.stringContaining("upgrade-insecure-requests"),
+    });
+  });
+
+  it.each([
+    ["build:dev", "build", "dist-dev"],
+    ["build:firefox:dev", "build:firefox", "dist-firefox-dev"],
+  ])("adds the test site in %s, in a folder of its own", (dev, own, folder) => {
+    const build = buildOf(dev);
+    expect(build.folder).toBe(folder);
     const { content_scripts: built, ...others } = manifestOf(
       build,
       manifest,
       "1.2.3",
     );
-    const { content_scripts: own, ...known } = manifest;
-    expect(others).toEqual({ ...known, version: "1.2.3" });
+    const released = manifestOf(buildOf(own), manifest, "1.2.3");
+    const { content_scripts: scripts, ...known } = released;
+    expect(others).toEqual(known);
     expect(built).toEqual([
       {
-        ...own[0],
+        ...scripts[0],
         matches: [
           "https://kalandra.ashoal.com/stash*",
           "https://dev-kalandra.ashoal.com/stash*",
@@ -86,7 +126,7 @@ describe("the two builds", () => {
     ]);
   });
 
-  it("puts the released one into the zip of a release", () => {
+  it("puts the one for Chrome into a release, and keeps the one for Firefox", () => {
     const workflow = read("../.github/workflows/main.yml").replaceAll("\r", "");
     const steps = [
       ...workflow.matchAll(
@@ -94,9 +134,12 @@ describe("the two builds", () => {
       ),
     ].map(([, command, folder]) => [folder, command]);
     expect(steps).toContainEqual(["extension", "npm run build"]);
+    expect(steps).toContainEqual(["extension", "npm run build:firefox"]);
     const zip = "zip -r -X ../Kalandra-Extension.zip .";
     expect(steps).toContainEqual(["extension/dist", zip]);
-    expect(workflow).not.toMatch(/build:dev|build\.ts|dist-dev/);
+    const forFirefox = "zip -r -X ../Kalandra-Extension-Firefox.zip .";
+    expect(steps).toContainEqual(["extension/dist-firefox", forFirefox]);
+    expect(workflow).not.toMatch(/:dev|build\.ts|-dev/);
   });
 });
 

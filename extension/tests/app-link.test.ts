@@ -132,10 +132,10 @@ describe("the connection", () => {
   it("keeps the extension running while it is open", async () => {
     const socket = await connected();
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(socket.sent).toEqual(["{}", "{}", "{}"]);
+    expect([socket.sent, browser.calls]).toEqual([["{}", "{}", "{}"], 3]);
     socket.close();
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(socket.sent).toHaveLength(3);
+    expect([socket.sent.length, browser.calls]).toEqual([3, 3]);
   });
 });
 

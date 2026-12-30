@@ -14,7 +14,7 @@ import { countedLimits, limitsRestored, saveLimits } from "./limits.ts";
 import { askTradeSite, tradeKind } from "./trade-site.ts";
 
 const APP = `127.0.0.1:${LINK_PORT}${LINK_PATH}`;
-/** The browser stops a service worker that sends and gets no message for 30 seconds. */
+/** The browser stops an extension after 30 seconds without a message, and Firefox without a call of its own functions. */
 const ALIVE_MS = 20_000;
 /** The time between two looks for the app. */
 const LOOK_MS = 5000;
@@ -103,7 +103,9 @@ function open(): void {
   const opened = new WebSocket(`ws://${APP}`);
   socket = opened;
   const alive = setInterval(() => {
-    if (opened.readyState === WebSocket.OPEN) opened.send("{}");
+    if (opened.readyState !== WebSocket.OPEN) return;
+    opened.send("{}");
+    void chrome.runtime.getPlatformInfo(); // Any function does, and this one needs no permission
   }, ALIVE_MS);
   opened.addEventListener("message", ({ data }) => {
     const request = readRequest(data);

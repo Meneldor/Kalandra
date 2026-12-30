@@ -2,8 +2,10 @@ node_modules
 app/*/dist/**
 extension/dist/
 extension/dist-dev/
+extension/dist-firefox/
+extension/dist-firefox-dev/
 extension/coverage/
-Kalandra-Extension.zip
+Kalandra-Extension*.zip
 
 # local env files
 .env.local

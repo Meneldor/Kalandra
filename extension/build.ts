@@ -67,7 +67,7 @@ async function buildScript(name: "background" | "page"): Promise<void> {
     build: {
       outDir: DIST,
       emptyOutDir: false,
-      target: "chrome120",
+      target: BUILD.isFirefox ? "firefox140" : "chrome120",
       // People load the extension from a folder, so they can read what it does
       minify: false,
       lib: {

@@ -87,6 +87,7 @@ options.
 Run `npm ci` and `npm run make-index-files` in `app/renderer/`, then `npm ci` and `npm run build:dev` in `extension/`. This writes the
 development build into `extension/dist-dev/`, which also runs on the test site of the website. A release has the build that
 `npm run build` writes into `extension/dist/`, which runs only on the website itself.
+`npm run build:firefox` and `npm run build:firefox:dev` do the same for Firefox, into `extension/dist-firefox/` and `extension/dist-firefox-dev/`.
 [extension.md](modules/extension.md#the-build) says how to load one in a browser.
 
 ## Update packages and actions

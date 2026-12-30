@@ -16,8 +16,9 @@ files of it: the config, the requests, the list of leagues and the loader of the
 website give an item the same price, and a fix changes both. Its code is public like the app's, so a person who loads it can
 read what it does. The built files are not minified for the same reason.
 
-**2. It is in no store.** The Build workflow puts `Kalandra-Extension.zip` into each release, and a player loads the unpacked
-folder in the browser's developer mode. The maintainer decided it.
+**2. It is in the stores of Firefox and Chrome.** A store updates it by itself, and Firefox keeps only an extension that Mozilla signed.
+The maintainer decided it on 2026-12-31. The Build workflow still puts `Kalandra-Extension.zip` into each release, for a player who loads
+the unpacked folder in developer mode.
 
 **3. It sends a request only after a click on the page.** A click on an item is one search at most. The listings need two steps, and each
 click sends one request: a search that finds up to 50 IDs, and once all are found, the details of 10. The maintainer decided it,
@@ -43,7 +44,9 @@ and an item that the game data lacks has no price until the next release.
 
 - A change to the pricing code in `app/renderer/` can change the extension, so CI runs its tests too.
 - A new game version needs a new release for both, since the game data is a part of the extension. A player then
-  has to download it again, because an unpacked extension does not update itself.
+  has to download it again, because an unpacked extension does not update itself. The stores need the new build too.
+- Mozilla's store needs the source of each version, because Vite bundles the code. [The extension's README](../../../extension/README.md)
+  says how to build it.
 - The messages are described in [extension.md](../modules/extension.md#the-messages) and in the website's repo. A change that an
   older extension cannot follow raises `PROTOCOL` in both.
 - A browser sends its own User-Agent, so the header `X-Kalandra: kalandra-web` names the website as the sender of the request.
@@ -51,7 +54,6 @@ and an item that the game data lacks has no price until the next release.
 
 ## Alternatives rejected
 
-- **A store.** It would update the extension by itself. The maintainer decided against it for now.
 - **The server of the website asks the trade site.** All players would share one address and its limits.
 - **Pricing code of its own.** Two copies would soon give two prices.
 - **The queue of clicked items in the extension.** The browser stops an idle extension, and the queue would be lost.

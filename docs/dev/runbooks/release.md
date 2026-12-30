@@ -29,7 +29,7 @@ merged pull request into `master` is a push to `master`. A tag push never starts
   packages as the workflow artifact `package-<runner>` for one day.
 - The `extension` job starts after `tests`, builds `extension/` and keeps `Kalandra-Extension.zip` as the artifact
   `extension-zip` for one day. The name has no version, because the website links
-  `releases/latest/download/Kalandra-Extension.zip`.
+  `releases/latest/download/Kalandra-Extension.zip`. It keeps the build for Mozilla's store as `extension-firefox-zip` for 30 days.
 - The `upload` job starts after `package` and `extension` and puts their files into the draft release. It is the only job
   of Build whose token has `contents: write`, which GitHub asks for to list drafts and to upload, and it runs no npm
   code. A new file of a release needs a line in its step `Give the files their names in the release`.

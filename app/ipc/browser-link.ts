@@ -5,8 +5,19 @@ export const LINK_PORT = 28413;
 export const LINK_PATH = "/browser-link";
 /** Where the user signs in, so that the browser sends the sign-in with the searches. */
 export const LOGIN_PAGE = "https://www.pathofexile.com/login";
-/** The extension's ID, which the browser makes from the `key` in its manifest. */
+/** The extension's ID in Chrome and Edge, which the browser makes from the `key` in its manifest. */
 export const EXTENSION_ID = "ogicfdehlhdchionbepebglopmhmebdi";
+/** Firefox gives an extension a new random ID in each profile, so its origin does not say which one it is. */
+const FIREFOX_ORIGIN =
+  /^moz-extension:\/\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/;
+
+/** Returns whether a browser sends this origin for the extension. No web page can have one like it. */
+export function isExtensionOrigin(origin: string): boolean {
+  return (
+    origin === `chrome-extension://${EXTENSION_ID}` ||
+    FIREFOX_ORIGIN.test(origin)
+  );
+}
 
 /** The trade site in each language that shares the sign-in of www.pathofexile.com. */
 const LINKED_SITE = /^(?:www|ru|jp|de|es|br|fr)\.pathofexile\.com$/;

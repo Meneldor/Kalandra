@@ -3,7 +3,7 @@ import type { Duplex } from "stream";
 import { type RawData, type WebSocket, WebSocketServer } from "ws";
 import {
   type BrowserLinkState,
-  EXTENSION_ID,
+  isExtensionOrigin,
   isPassedHeader,
   LINK_PATH,
   LINK_PORT,
@@ -16,8 +16,6 @@ import { isText, logText } from "./payload-checks";
 import type { Logger } from "./RemoteLogger";
 import type { ServerEvents } from "./server";
 
-/** Edge and the other browsers built on Chromium use this scheme too. */
-const EXTENSION = `chrome-extension://${EXTENSION_ID}`;
 /** How long the trade site has for an answer. */
 const ANSWER_MS = 30_000;
 const LONGEST_REPLY_BYTES = 16 * 1024 * 1024;
@@ -150,13 +148,13 @@ export class BrowserLink {
 
   private listen(): void {
     const http = createServer((req, res) => {
-      const isExtension = this.isExtension(req);
-      res.statusCode = isExtension ? 204 : 403;
-      if (isExtension) res.setHeader("access-control-allow-origin", EXTENSION);
+      const origin = this.extensionOrigin(req);
+      res.statusCode = origin === null ? 403 : 204;
+      if (origin !== null) res.setHeader("access-control-allow-origin", origin);
       res.end();
     });
     http.on("upgrade", (req: IncomingMessage, socket: Duplex, head: Buffer) => {
-      if (!this.isExtension(req) || this.http !== http) {
+      if (this.extensionOrigin(req) === null || this.http !== http) {
         socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
         return;
       }
@@ -174,9 +172,10 @@ export class BrowserLink {
     this.http = http;
   }
 
-  // A page of a website sends its own origin, and only the extension has this one
-  private isExtension({ headers, url }: IncomingMessage): boolean {
-    return headers.origin === EXTENSION && url === LINK_PATH;
+  /** Returns the origin of a request that the extension sent, or null for any other request. */
+  private extensionOrigin({ headers, url }: IncomingMessage): string | null {
+    const { origin = "" } = headers;
+    return url === LINK_PATH && isExtensionOrigin(origin) ? origin : null;
   }
 
   private accept(socket: WebSocket): void {

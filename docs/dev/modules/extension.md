@@ -7,9 +7,9 @@ sends the app's searches with the browser's sign-in. The decisions are
 | File | Does |
 | --- | --- |
 | `manifest.json` | the permissions and the page it runs on; `build.ts` adds the version of `app/main/package.json` |
-| `manifest.ts` | `buildFor()` and `manifestOf()`: the folder and the manifest of the released and of the development build |
+| `manifest.ts` | `buildFor()` and `manifestOf()`: the folder and the manifest of each build, with what Firefox needs instead of Chrome |
 | `src/page.ts` | runs on the stash page, and passes messages between it and the service worker |
-| `src/background.ts` | the service worker's entry: one `serve()` for each open page, and an alarm every 30 seconds, which keeps `lookForApp()` running |
+| `src/background.ts` | the entry of the service worker, which in Firefox is an event page: one `serve()` for each open page, and an alarm every 30 seconds, which keeps `lookForApp()` running |
 | `src/app-link.ts` | `connectToApp()`: the connection to the app, and the requests that come through it. `lookForApp()` calls it every 5 seconds |
 | `src/trade-site.ts` | `askTradeSite()`: sends a request to one of three paths of the trade site, with the browser's cookies |
 | `src/session.ts` | `serve()`: answers the messages of all pages one after another, and names each failure |
@@ -94,8 +94,9 @@ message, such as the `{}` every 20 seconds, only keeps the extension running. Th
 sends, as for the stash page, since the app does not see the stash page's requests and another program can listen on the port. A wait of
 more than 20 seconds, which a block by the site is, gets an `error` and no request. It counts each request for the stash page.
 
-The extension's ID comes from the `key` in the manifest, and `EXTENSION_ID` is the same in the app. Without the key, the ID would
-follow the folder that the extension is loaded from.
+In Chrome, the extension's ID comes from the `key` in the manifest, and `EXTENSION_ID` is the same in the app. Without the key, the ID would
+follow the folder that the extension is loaded from. Firefox gives the extension a random ID in each profile, so `isExtensionOrigin()`
+accepts any origin of an extension there ([ADR-0019](../adr/ADR-0019-searches-through-the-browser.md)).
 
 ### The build
 
@@ -103,11 +104,17 @@ follow the folder that the extension is loaded from.
 the licenses, those of the packages in the scripts included. It needs `npm ci` and `npm run make-index-files` in `app/renderer/`. The Build
 workflow zips it ([release.md](../runbooks/release.md)). This build runs only on `https://kalandra.ashoal.com/stash*`.
 
-`npm run build:dev` writes the development build into `dist-dev/`. It also runs on the stash page of the website's test site, and
-is the same in all else. No workflow builds it. Both have the same ID, so load only one of them in a browser.
+`npm run build:firefox` writes the build for Firefox into `dist-firefox/`. It has the same code. Its manifest names an event page instead of a
+service worker, sets a security policy that lets it reach the app with `ws:`, and names the data that Firefox shows when someone
+installs it. Its `id` there can never change once it is in Mozilla's store.
+
+`npm run build:dev` and `npm run build:firefox:dev` write the development builds into `dist-dev/` and `dist-firefox-dev/`. They also run on
+the stash page of the website's test site, and are the same in all else. No workflow builds them. A development build has the same ID as the
+released one, so load only one of them in a browser.
 
 To try a build, open `chrome://extensions` or `edge://extensions`, turn on **Developer mode**, click **Load unpacked** and choose its
-folder. After a new build, click the round arrow on its card and reload the page.
+folder. After a new build, click the round arrow on its card and reload the page. In Firefox, open `about:debugging#/runtime/this-firefox`,
+click **Load Temporary Add-on** and choose the `manifest.json` in the folder. Firefox removes it when it closes.
 
 ## Invariants
 
@@ -127,6 +134,7 @@ folder. After a new build, click the round arrow on its card and reload the page
 
 `npx vitest run` in `extension/`, after `npm run make-index-files` in `app/renderer/`. `support.ts` stands in for the browser, and `fake-site.ts` for the trade
 site, on top of the app's `fake-trade-site.ts`, with real saved listings and the price service's price file. Not covered by a test:
-a real browser, and the real trade site.
+a real browser, and the real trade site. On 2026-12-31 the build for Firefox ran in Firefox 162 with the website's page, the app's link and a
+stand-in for the trade site: its requests had the browser's cookies, and the connection stayed open for 2 minutes without a request.
 
 **Dependencies.** `app/renderer/src/` and its packages, `app/ipc/browser-link.ts`, and the browser's `runtime`, `action`, `alarms` and `storage` APIs.

@@ -15,6 +15,8 @@ import { FakeServer } from "./fake-server";
 import { getHeaders, openSocket } from "./request";
 
 const EXTENSION = `chrome-extension://${EXTENSION_ID}`;
+const FIREFOX_ID = "b9a11d10-8fc5-48e4-80c7-5edef0bf284d";
+const FIREFOX = `moz-extension://${FIREFOX_ID}`;
 const SEARCH = "https://www.pathofexile.com/api/trade2/search/Standard";
 const SIGNED_IN = {
   "x-rate-limit-rules": "Account,Ip",
@@ -103,6 +105,9 @@ describe("who can connect", () => {
   it.each([
     ["a website", { origin: "https://evil.example" }],
     ["another extension", { origin: `chrome-extension://${"a".repeat(32)}` }],
+    ["a website with a similar name", { origin: `${FIREFOX}.example` }],
+    ["a Firefox origin without an ID", { origin: "moz-extension://" }],
+    ["a website named like Firefox's ID", { origin: `https://${FIREFOX_ID}` }],
     ["a program without an origin", {}],
   ])("is not %s", async (_name, headers) => {
     expect(await openSocket(port, headers, LINK_PATH)).toBe(403);
@@ -114,17 +119,21 @@ describe("who can connect", () => {
     expect(link.state).toEqual(NO_LINK);
   });
 
-  it("is the extension, which first asks whether the app runs", async () => {
-    const { status, headers } = await getHeaders(port, LINK_PATH, {
-      origin: EXTENSION,
-    });
-    expect([status, headers["access-control-allow-origin"]]).toEqual([
-      204,
-      EXTENSION,
-    ]);
-    expect(await openSocket(port, { origin: EXTENSION }, "/events")).toBe(403);
-    expect(await openSocket(port, { origin: EXTENSION }, LINK_PATH)).toBe(101);
-  });
+  it.each([
+    ["Chrome", EXTENSION],
+    ["Firefox", FIREFOX],
+  ])(
+    "is the extension in %s, which first asks whether the app runs",
+    async (_browser, origin) => {
+      const { status, headers } = await getHeaders(port, LINK_PATH, { origin });
+      expect([status, headers["access-control-allow-origin"]]).toEqual([
+        204,
+        origin,
+      ]);
+      expect(await openSocket(port, { origin }, "/events")).toBe(403);
+      expect(await openSocket(port, { origin }, LINK_PATH)).toBe(101);
+    },
+  );
 
   it("is nobody while the setting is off, and an open connection ends", async () => {
     const { socket } = await FakeExtension.connect();

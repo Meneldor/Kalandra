@@ -82,6 +82,18 @@ jobs:
         if-no-files-found: error
         retention-days: 1
         compression-level: 0
+    # Firefox installs only what Mozilla signed, so this zip is for its store and not for the release
+    - run: npm run build:firefox
+      working-directory: ./extension
+    - run: zip -r -X ../Kalandra-Extension-Firefox.zip .
+      working-directory: ./extension/dist-firefox
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: extension-firefox-zip
+        path: ./extension/Kalandra-Extension-Firefox.zip
+        if-no-files-found: error
+        retention-days: 30
+        compression-level: 0
 
   package:
     needs: [tests, renderer]

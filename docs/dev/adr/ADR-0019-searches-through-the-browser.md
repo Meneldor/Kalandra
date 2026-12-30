@@ -29,8 +29,8 @@ setting name the sign-in that is used, since a connected browser that gets no se
 sign-in that goes over 30 searches is blocked for 30 minutes. So after 20 searches through the browser, the app's own limit has
 10 left.
 
-**5. The app waits on `127.0.0.1:28413`, apart from its own server, and accepts one origin.** That is the ID of the extension,
-which the `key` in its manifest sets. Reason: the app's server has another port at each start, and accepts only its own page
+**5. The app waits on `127.0.0.1:28413`, apart from its own server, and accepts only the origin of an extension.** In Chrome that is the ID of
+Kalandra's, which the `key` in its manifest sets. Firefox gives an extension a random ID in each profile, so there the app accepts any extension. Reason: the app's server has another port at each start, and accepts only its own page
 ([ADR-0009](ADR-0009-local-server-accepts-only-its-own-page.md)). A web page cannot send that origin.
 
 **6. The extension requests only the site's search, exchange and listing addresses.** It checks each address again, so another
@@ -52,7 +52,8 @@ It has no effect without the extension.
 - The extension looks for the app every 5 seconds. It needs the permission `alarms` for that, since the browser stops it after 30 seconds
   and starts it again for an alarm, every 30 seconds at most. It asks with a plain request first, because a browser lists a failed WebSocket as an error on the extension's card.
 - A message every 20 seconds keeps the extension running while it is connected, since the browser stops it after 30 without one.
-- Another program on this computer can send the extension's origin. It then reads the searches of the app, and nothing of the account.
+- Another program on this computer can send the extension's origin, and so can another extension in Firefox. It then reads the searches of the
+  app and can answer them with wrong prices. It gets nothing of the account.
 - Only `pathofexile.com` and its language sites share the sign-in. The sites of Taiwan and Korea get the app's own requests.
 - Someone who is signed in only on `pathofexile2.com` may not be signed in for these requests
   ([task 131](../refinements/tasks/131-old-trade-site-in-built-in-browser.md)).
@@ -60,6 +61,9 @@ It has no effect without the extension.
 ## Alternatives rejected
 
 - **The extension gives the cookie to the app.** Anything that reads the app's memory or files would have the account.
+- **A code that the user confirms once in Firefox.** It would stop another extension, but each user would need a step for it. The maintainer
+  wants none.
+- **Reading the extension's random ID from Firefox's own files.** Kalandra reads no file of a browser.
 - **Native messaging.** It needs a program that the browser starts and a registry key or file for each browser.
 - **One set of limits for both.** After a change of the sign-in, the first request could go over the lower limit.
 

@@ -141,6 +141,8 @@ jobs:
       working-directory: ./extension
     - run: npm run build
       working-directory: ./extension
+    - run: npm run build:firefox
+      working-directory: ./extension
   price-service:
     name: Price service
     needs: changes
