@@ -135,7 +135,7 @@ describe("the builds", () => {
     ].map(([, command, folder]) => [folder, command]);
     expect(steps).toContainEqual(["extension", "npm run build"]);
     expect(steps).toContainEqual(["extension", "npm run build:firefox"]);
-    const zip = "zip -r -X ../Kalandra-Extension.zip .";
+    const zip = "zip -r -X ../Kalandra-Extension-Chrome.zip .";
     expect(steps).toContainEqual(["extension/dist", zip]);
     const forFirefox = "zip -r -X ../Kalandra-Extension-Firefox.zip .";
     expect(steps).toContainEqual(["extension/dist-firefox", forFirefox]);

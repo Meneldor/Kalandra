@@ -199,3 +199,4 @@ layout and its reasons.
 - 135: [The browser extension does not work in Firefox and Safari](tasks/135-extension-only-for-chromium.md)
 - 136: [A copy of a clicked item goes on after the mouse left the item](tasks/136-copy-after-the-mouse-left.md)
 - 137: [Over another program, the title bars and the X of the overlay take no clicks](tasks/137-title-bars-over-other-programs.md)
+- 138: [A release still has the extension for Chrome under its old name](tasks/138-old-name-of-the-chrome-zip.md)

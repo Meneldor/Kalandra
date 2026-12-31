@@ -73,7 +73,7 @@ jobs:
       working-directory: ./extension
     - run: npm run build
       working-directory: ./extension
-    - run: zip -r -X ../Kalandra-Extension.zip .
+    - run: zip -r -X ../Kalandra-Extension-Chrome.zip .
       working-directory: ./extension/dist
     - run: npm run build:firefox
       working-directory: ./extension
@@ -83,7 +83,7 @@ jobs:
       with:
         name: extension-zip
         path: |
-          ./extension/Kalandra-Extension.zip
+          ./extension/Kalandra-Extension-Chrome.zip
           ./extension/Kalandra-Extension-Firefox.zip
         if-no-files-found: error
         retention-days: 1
@@ -156,6 +156,7 @@ jobs:
         path: ./release/extension
     # electron-builder writes the Windows files with spaces in their names, but latest.yml, which the updater reads,
     # names them with dashes. The website links a zip of the latest release by its name, so both have no version.
+    # Versions 1.0.0 and 1.1.0 link the one for Chrome as Kalandra-Extension.zip, so the release has it under that name too.
     - name: Give the files their names in the release
       working-directory: ./release
       run: |
@@ -167,8 +168,10 @@ jobs:
         mv windows/latest.yml files/latest.yml
         mv "linux/Kalandra-$version.AppImage" "files/Kalandra-$version.AppImage"
         mv linux/latest-linux.yml files/latest-linux.yml
-        mv extension/Kalandra-Extension.zip files/Kalandra-Extension.zip
+        mv extension/Kalandra-Extension-Chrome.zip files/Kalandra-Extension-Chrome.zip
         mv extension/Kalandra-Extension-Firefox.zip files/Kalandra-Extension-Firefox.zip
+        mkdir old-name
+        cp files/Kalandra-Extension-Chrome.zip old-name/Kalandra-Extension.zip
     - name: Upload into the draft release of this version
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -178,9 +181,11 @@ jobs:
         # Prints true for a draft and false for a published release
         found="$(gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | .draft")"
         if [ "$found" = "true" ]; then
-          gh release upload "$tag" release/files/* --clobber
+          # gh takes the text after # as the label of the file in the release, and leaves it out when it looks for the name
+          old_name="release/old-name/Kalandra-Extension.zip#Kalandra-Extension.zip (same file as Chrome, for older links)"
+          gh release upload "$tag" release/files/* "$old_name" --clobber
           echo "Uploaded into the draft release $tag:"
-          ls -l release/files
+          ls -l release/files release/old-name
         else
           echo "$tag has no draft release, so nothing is uploaded"
         fi

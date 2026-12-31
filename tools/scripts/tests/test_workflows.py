@@ -40,7 +40,7 @@ BUILT = {
         f"{DIST}/builder-debug.yml",
         f"{DIST}/latest-linux.yml",
     ),
-    "extension-zip": ("extension/Kalandra-Extension-Firefox.zip", "extension/Kalandra-Extension.zip"),
+    "extension-zip": ("extension/Kalandra-Extension-Firefox.zip", "extension/Kalandra-Extension-Chrome.zip"),
     "package-macos": (
         f"{DIST}/Kalandra-1.2.3-universal.dmg",
         f"{DIST}/Kalandra-1.2.3-universal.dmg.blockmap",
@@ -52,8 +52,9 @@ BUILT = {
 BUILD_FILES = {
     "Kalandra-1.2.3.AppImage": f"{DIST}/Kalandra-1.2.3.AppImage",
     "Kalandra-1.2.3.exe": f"{DIST}/Kalandra 1.2.3.exe",
+    "Kalandra-Extension-Chrome.zip": "extension/Kalandra-Extension-Chrome.zip",
     "Kalandra-Extension-Firefox.zip": "extension/Kalandra-Extension-Firefox.zip",
-    "Kalandra-Extension.zip": "extension/Kalandra-Extension.zip",
+    "Kalandra-Extension.zip": "extension/Kalandra-Extension-Chrome.zip",
     "Kalandra-Setup-1.2.3.exe": f"{DIST}/Kalandra Setup 1.2.3.exe",
     "Kalandra-Setup-1.2.3.exe.blockmap": f"{DIST}/Kalandra Setup 1.2.3.exe.blockmap",
     "latest-linux.yml": f"{DIST}/latest-linux.yml",
@@ -71,7 +72,8 @@ _, option, query, path = sys.argv
 with open(path) as file:
     print(json.load(file)[query.removeprefix(".")])
 """
-# Reads the releases from RELEASES, fails like an API error when that is empty, and uploads into the folder UPLOADED
+# Reads the releases from RELEASES, fails like an API error when that is empty, and uploads into the folder UPLOADED.
+# As in gh, the text after a # is the label of a file, and one upload cannot have the same name twice.
 GH = """
 import json, os, re, shutil, sys
 releases = json.loads(os.environ["RELEASES"])
@@ -82,8 +84,14 @@ match sys.argv[1:]:
             if release["tag_name"] == tag:
                 print(json.dumps(release["draft"]))
     case ["release", "upload", "v1.2.3", *files, "--clobber"]:
-        for file in files:
-            shutil.copy(file, os.path.join(os.environ["UPLOADED"], os.path.basename(file)))
+        given = [file.partition("#") for file in files]
+        names = [os.path.basename(file) for file, _, _ in given]
+        if len(set(names)) < len(names):
+            sys.exit(f"asset under the same name already exists: {names}")
+        for name, (file, _, label) in zip(names, given):
+            shutil.copy(file, os.path.join(os.environ["UPLOADED"], name))
+            if label:
+                print(f"{name} has the label: {label}")
     case other:
         sys.exit(f"unknown command {other}")
 """
@@ -206,6 +214,12 @@ class UploadTest(unittest.TestCase):
         outcome = self.upload("main.yml", json.dumps(releases))
         self.assertEqual((outcome.code, outcome.files), (0, BUILD_FILES), outcome.output)
 
+    def test_build_labels_the_file_with_the_old_name(self) -> None:
+        outcome = self.upload("main.yml", json.dumps([{"tag_name": "v1.2.3", "draft": True}]))
+        labels = [line for line in outcome.output.splitlines() if " has the label: " in line]
+        label = "Kalandra-Extension.zip (same file as Chrome, for older links)"
+        self.assertEqual(labels, [f"Kalandra-Extension.zip has the label: {label}"], outcome.output)
+
     def test_build_uploads_nothing_without_a_draft_of_this_version(self) -> None:
         draft, published = {"tag_name": "v1.2.3", "draft": True}, {"tag_name": "v1.2.3", "draft": False}
         other = {"tag_name": "v1.2.4", "draft": True}
@@ -221,7 +235,7 @@ class UploadTest(unittest.TestCase):
         self.assertEqual(outcome.files, {})
 
     def test_build_fails_when_a_file_is_missing_even_without_a_draft(self) -> None:
-        for file in BUILD_FILES.values():
+        for file in sorted(set(BUILD_FILES.values())):
             with self.subTest(file):
                 outcome = self.upload("main.yml", "[]", missing=file)
                 self.assertNotEqual(outcome.code, 0)

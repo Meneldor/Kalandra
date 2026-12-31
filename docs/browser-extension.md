@@ -18,7 +18,7 @@ Download it only from this page, from the website or from the
 
 ### Chrome and Edge
 
-1. Download [Kalandra-Extension.zip](https://github.com/davidcristian/Kalandra/releases/latest/download/Kalandra-Extension.zip).
+1. Download [Kalandra-Extension-Chrome.zip](https://github.com/davidcristian/Kalandra/releases/latest/download/Kalandra-Extension-Chrome.zip).
 2. Unpack it into a folder that you keep.
 3. Open `chrome://extensions`, or `edge://extensions` in Edge, and turn on **Developer mode**. It has to stay on.
 4. Click **Load unpacked** and choose the folder.

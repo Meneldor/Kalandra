@@ -39,7 +39,7 @@ import { isBrowserSite } from "@/web/price-check/trade/trade-route";
 import { configProp } from "@/web/settings/utils";
 
 const DOWNLOAD =
-  "https://github.com/davidcristian/Kalandra/releases/latest/download/Kalandra-Extension.zip";
+  "https://github.com/davidcristian/Kalandra/releases/latest/download/Kalandra-Extension-Chrome.zip";
 
 /** The website can change its steps without a new version of the app, such as once a browser's store has the extension. */
 const GUIDE =
