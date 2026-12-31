@@ -30,7 +30,7 @@ sign-in that goes over 30 searches is blocked for 30 minutes. So after 20 search
 10 left.
 
 **5. The app waits on `127.0.0.1:28413`, apart from its own server, and accepts only the origin of an extension.** In Chrome that is the ID of
-Kalandra's, which the `key` in its manifest sets. Firefox gives an extension a random ID in each profile, so there the app accepts any extension. Reason: the app's server has another port at each start, and accepts only its own page
+Kalandra's, which its store gave it and the `key` in its manifest sets, or the one of the zip in version 1.0.0. Firefox gives an extension a random ID in each profile, so there the app accepts any extension. Reason: the app's server has another port at each start, and accepts only its own page
 ([ADR-0009](ADR-0009-local-server-accepts-only-its-own-page.md)). A web page cannot send that origin.
 
 **6. The extension requests only the site's search, exchange and listing addresses.** It checks each address again, so another

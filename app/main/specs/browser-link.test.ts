@@ -121,6 +121,10 @@ describe("who can connect", () => {
 
   it.each([
     ["Chrome", EXTENSION],
+    [
+      "Chrome from version 1.0.0",
+      "chrome-extension://ogicfdehlhdchionbepebglopmhmebdi",
+    ],
     ["Firefox", FIREFOX],
   ])(
     "is the extension in %s, which first asks whether the app runs",

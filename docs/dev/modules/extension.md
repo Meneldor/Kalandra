@@ -94,8 +94,9 @@ message, such as the `{}` every 20 seconds, only keeps the extension running. Th
 sends, as for the stash page, since the app does not see the stash page's requests and another program can listen on the port. A wait of
 more than 20 seconds, which a block by the site is, gets an `error` and no request. It counts each request for the stash page.
 
-In Chrome, the extension's ID comes from the `key` in the manifest, and `EXTENSION_ID` is the same in the app. Without the key, the ID would
-follow the folder that the extension is loaded from. Firefox gives the extension a random ID in each profile, so `isExtensionOrigin()`
+In Chrome, the extension's ID comes from the `key` in the manifest, and `EXTENSION_ID` is the same in the app. It is the public key of the item in
+Chrome's store, so the zip of a release has the same ID, and Chrome keeps only one of the two. The app also accepts the ID of the zip in
+version 1.0.0, which had another key. Without the key, the ID would follow the folder that the extension is loaded from. Firefox gives the extension a random ID in each profile, so `isExtensionOrigin()`
 accepts any origin of an extension there ([ADR-0019](../adr/ADR-0019-searches-through-the-browser.md)).
 
 ### The build

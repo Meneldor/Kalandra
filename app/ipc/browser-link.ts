@@ -5,8 +5,10 @@ export const LINK_PORT = 28413;
 export const LINK_PATH = "/browser-link";
 /** Where the user signs in, so that the browser sends the sign-in with the searches. */
 export const LOGIN_PAGE = "https://www.pathofexile.com/login";
-/** The extension's ID in Chrome and Edge, which the browser makes from the `key` in its manifest. */
-export const EXTENSION_ID = "ogicfdehlhdchionbepebglopmhmebdi";
+/** The extension's ID in Chrome and Edge, from its store or from the `key` in its manifest. */
+export const EXTENSION_ID = "akkeefbnmcegcbflkbidldcedmijkbhh";
+/** The ID of the zip in version 1.0.0, which had another `key`. */
+const FIRST_ID = "ogicfdehlhdchionbepebglopmhmebdi";
 /** Firefox gives an extension a new random ID in each profile, so its origin does not say which one it is. */
 const FIREFOX_ORIGIN =
   /^moz-extension:\/\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/;
@@ -15,6 +17,7 @@ const FIREFOX_ORIGIN =
 export function isExtensionOrigin(origin: string): boolean {
   return (
     origin === `chrome-extension://${EXTENSION_ID}` ||
+    origin === `chrome-extension://${FIRST_ID}` ||
     FIREFOX_ORIGIN.test(origin)
   );
 }
