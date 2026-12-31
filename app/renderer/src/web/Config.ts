@@ -60,7 +60,7 @@ import {
 import { addSavedPrices } from "@/web/saved-prices/settings";
 import { tradeHost } from "./trade-host";
 import { withUsableValues } from "./typed-values";
-import { sendConfig, takesConfig } from "./unread-config";
+import { isFileUnread, sendConfig, takesConfig } from "./unread-config";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -1036,5 +1036,6 @@ function getConfigForHost(): HostConfig {
     currencyFlip: isFlipOn(config),
     language: config.language,
     browserLink: priceCheck.browserLink,
+    builtinBrowser: isFileUnread() ? null : priceCheck.builtinBrowser,
   };
 }

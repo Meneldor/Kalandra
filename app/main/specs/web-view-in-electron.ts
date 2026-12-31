@@ -1,6 +1,6 @@
 /**
  * Runs in Electron for `web-view-electron.test.ts`: opens made-up pages in the web view of a hidden window and writes
- * what became of them to the file `results.json` in the folder that the last argument names.
+ * what became of them and of their data to the file `results.json` in the folder that the last argument names.
  */
 
 import {
@@ -15,6 +15,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { SIGNED_OUT } from "../../ipc/account";
 import { NO_LINK } from "../../ipc/browser-link";
+import { BuiltInBrowserData } from "../src/built-in-browser-data";
+import { CookieRequests } from "../src/cookie-requests";
 import { loopbackUrl } from "../src/listen-option";
 import { Logger } from "../src/RemoteLogger";
 import { eventPipe, runKey, server, startServer } from "../src/server";
@@ -92,6 +94,29 @@ async function readParts() {
   return [fromWorker, ...frames];
 }
 
+/** Runs in a page, and stores something of each kind, and a cookie again every millisecond. */
+async function storeData() {
+  localStorage.setItem("stored", "yes");
+  await (await caches.open("stored")).put("/stored", new Response("yes"));
+  await new Promise((resolve) => {
+    indexedDB.open("stored").onsuccess = resolve;
+  });
+  setInterval(() => {
+    document.cookie = "stored=yes; Secure; Max-Age=9999";
+  }, 1);
+}
+
+/** Runs in a page, and returns which kinds of data it has. */
+async function readData() {
+  const databases = await indexedDB.databases();
+  return [
+    ...Object.keys(localStorage).map(() => "localStorage"),
+    ...databases.map(() => "indexedDB"),
+    ...(await caches.keys()).map(() => "caches"),
+    ...(document.cookie ? ["cookie"] : []),
+  ];
+}
+
 async function main(folder: string) {
   const logger = new Logger(eventPipe);
   const address = await startServer(
@@ -100,6 +125,7 @@ async function main(folder: string) {
     { focus: { game: false, overlay: false } },
     { state: NO_LINK },
     { state: SIGNED_OUT },
+    { state: { isLeft: false } },
   );
   const ownPage = loopbackUrl(address);
   const received: string[] = [];
@@ -195,17 +221,53 @@ async function main(folder: string) {
   const byFrame = await addressAfter("frame", `top.${blank}`);
   const blankByFrame = await byFrame.page.executeJavaScript(run);
   const tradeSite = await openTradeSite();
+  const parts = await tradeSite.executeJavaScript(
+    `(${readParts.toString()})()`,
+  );
+  const tradeSiteRights = await tradeSite.executeJavaScript(run);
+  const overlayRights = await element.executeJavaScript(run);
+
+  const [store, read] = [storeData, readData].map((code) => `(${code})()`);
+  const browser = await openTradeSite();
+  await browser.executeJavaScript(store);
+  await element.executeJavaScript(store);
+  const before = await browser.executeJavaScript(read);
+  const data = new BuiltInBrowserData(
+    eventPipe,
+    logger,
+    { forgetAppSignIn: () => undefined },
+    new CookieRequests(),
+    session.defaultSession,
+  );
+  data.ownOrigins = [ownPage];
+  data.update(true);
+  data.update(false);
+  await data.done();
+  const isEnded = browser.isDestroyed();
+  // A page that still ran would store its cookie again in this time
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  const sites = (await session.defaultSession.cookies.get({})).map(
+    ({ domain }) => domain,
+  );
+  const nextPage = await openTradeSite();
 
   return {
     kept,
+    storedData: {
+      before,
+      isEnded,
+      sitesWithCookies: sites,
+      after: await nextPage.executeJavaScript(read),
+      ownPage: await element.executeJavaScript(read),
+    },
     signedIn,
-    parts: await tradeSite.executeJavaScript(`(${readParts.toString()})()`),
+    parts,
     blankPages: [byPage.address, byFrame.address],
     rights: {
       blankByPage,
       blankByFrame,
-      tradeSite: await tradeSite.executeJavaScript(run),
-      overlay: await element.executeJavaScript(run),
+      tradeSite: tradeSiteRights,
+      overlay: overlayRights,
     },
     received,
   };

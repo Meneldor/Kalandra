@@ -90,6 +90,11 @@ function noteRefusal(kind: TradeRequestKind, isBrowser: boolean): void {
   recheckAt = Date.now() + RECHECK_MS;
 }
 
+/** Lets the app's next own request show whether it is signed in, after main deleted the sign-in of the built-in browser. */
+export function forgetAppSignIn(): void {
+  Object.assign(isAppSignedIn, { SEARCH: null, EXCHANGE: null, FETCH: null });
+}
+
 /** Lets the next request go through the browser at once, for a user who has just signed in there. */
 export function askBrowserAgain(): void {
   recheckAt = 0;

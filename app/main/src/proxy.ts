@@ -1,8 +1,10 @@
 import { isLinkedSite } from "../../ipc/browser-link";
 import type { BrowserLink } from "./browser-link";
 import { answerFromBrowser } from "./browser-route";
+import type { CookieRequests } from "./cookie-requests";
 import { answerFailed, answerNotSent } from "./proxy-answers";
 import type { HttpRoutes } from "./server";
+import type { IncomingMessage, ServerResponse } from "http";
 import { app, net, session } from "electron";
 import { Readable, Writable } from "stream";
 import { NOT_SENT_HEADER, SENDER_HEADER } from "../../ipc/request-sender";
@@ -30,6 +32,11 @@ const PROXY_HOSTS = [
   // Kalandra's price files; poe.ninja asks apps to use their own backend
   { host: "kalandra.ashoal.com", official: false, path: "/prices/" },
 ];
+
+/** The origins of the hosts that are no trade site, whose answers the app keeps in the session's cache. */
+export const APP_ORIGINS = PROXY_HOSTS.filter(({ official }) => !official).map(
+  ({ host }) => `https://${host}`,
+);
 
 /**
  * Returns the address that a `/proxy/<host>/<path>` request is for, or null when the page requests nothing like it:
@@ -68,8 +75,9 @@ export class HttpProxy {
     routes: HttpRoutes,
     logger: Logger,
     link: Pick<BrowserLink, "send" | "noteAppSignIn">,
+    cookieRequests: Pick<CookieRequests, "pause" | "add">,
   ) {
-    routes.addListener("request", (req, res) => {
+    const forward = async (req: IncomingMessage, res: ServerResponse) => {
       if (!req.url?.startsWith("/proxy/")) return;
       // A page on another site cannot send this header: a fetch that sets it needs a
       // CORS preflight, which the Origin check rejects, and an image, a script or a link sends none
@@ -113,6 +121,10 @@ export class HttpProxy {
         }
       }
 
+      if (official) {
+        // Another pause can start in the moment that the last one ends
+        while (cookieRequests.pause) await cookieRequests.pause;
+      }
       const proxyReq = net.request({
         url,
         method: req.method,
@@ -134,6 +146,7 @@ export class HttpProxy {
         res.destroy();
         return;
       }
+      if (official) cookieRequests.add(proxyReq);
       proxyReq.addListener("response", (proxyRes) => {
         try {
           if (!(proxyRes instanceof Readable)) {
@@ -159,13 +172,20 @@ export class HttpProxy {
           res.destroy();
         }
       });
-      proxyReq.addListener("error", (err) => {
+      const fail = (err: Error) => {
         logger.write(`error [proxy] ${err.message} (${host})`);
         if (TRADE_REQUEST.test(url)) answerFailed(res);
         else res.destroy(err);
+      };
+      proxyReq.addListener("error", fail);
+      proxyReq.addListener("abort", () => {
+        fail(new Error("Kalandra ended the request to delete its cookies"));
       });
 
       req.pipe(proxyReq);
+    };
+    routes.addListener("request", (req, res) => {
+      void forward(req, res); // It answers and logs each failure
     });
     session.defaultSession.webRequest.onHeadersReceived((details, next) => {
       // Cloudflare sets cookies with Partitioned attribute, however `net.request` API

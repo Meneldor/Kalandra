@@ -19,6 +19,8 @@ export interface HostConfig {
   currencyFlip: boolean;
   language: string;
   browserLink: boolean;
+  /** Null from a page that could not read the saved settings. */
+  builtinBrowser: boolean | null;
 }
 
 export interface ShortcutAction {
@@ -102,6 +104,7 @@ export type IpcEvent =
   | import("./text-reading").IpcTextRead
   | import("./screen-reading").IpcScreenReading
   | import("./browser-link").IpcBrowserLink
+  | import("./built-in-browser").IpcBuiltInBrowserData
   | import("./account").IpcAccountEvent
   | import("./renderer-log").IpcRendererLogEntry;
 

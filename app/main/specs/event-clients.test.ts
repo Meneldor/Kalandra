@@ -41,6 +41,7 @@ const browserLink = {
   state: { isConnected: true, isSignedIn: false, isAppSignedIn: false },
 };
 const account: { state: AccountState } = { state: { status: "waiting" } };
+const builtInBrowser = { state: { isLeft: true } };
 const opened: EventClient[] = [];
 const usedRecentlyWaiters: Array<(isOverlay: boolean) => void> = [];
 let port = 0;
@@ -58,6 +59,7 @@ beforeAll(async () => {
     overlay,
     browserLink,
     account,
+    builtInBrowser,
   ));
   key = keyOfWindows(runKey);
   onEventAnyClient("CLIENT->MAIN::used-recently", (e) => {
@@ -75,13 +77,14 @@ afterAll(() => {
   fs.rmSync(app.getPath("userData"), { recursive: true, force: true });
 });
 
-// Opens a client and reads the five events main sends to each new client
+// Opens a client and reads the six events main sends to each new client
 async function connect(
   userAgent?: string,
   urlPath?: string,
 ): Promise<EventClient> {
   const client = await EventClient.open(port, key, userAgent, urlPath);
   opened.push(client);
+  await client.next();
   await client.next();
   await client.next();
   await client.next();
@@ -103,7 +106,7 @@ const action = (target: string): IpcEvent => ({
 });
 
 describe("a new /events client", () => {
-  it("receives main's log history, then the updater state, the browser link, the account and the focus current when it connects", async () => {
+  it("receives main's log history, then the updater state, the browser link, the account, the data of the built-in browser and the focus current when it connects", async () => {
     overlay.focus = { game: true, overlay: false };
     const client = await EventClient.open(port, key);
     opened.push(client);
@@ -126,6 +129,10 @@ describe("a new /events client", () => {
     expect(await client.next()).toEqual({
       name: "MAIN->CLIENT::account",
       payload: account.state,
+    });
+    expect(await client.next()).toEqual({
+      name: "MAIN->CLIENT::built-in-browser-data",
+      payload: builtInBrowser.state,
     });
     expect(await client.next()).toEqual({
       name: "MAIN->OVERLAY::focus-change",

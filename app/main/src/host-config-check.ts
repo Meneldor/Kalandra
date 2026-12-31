@@ -159,5 +159,10 @@ export function readHostConfig(
     currencyFlip: flag("currencyFlip"),
     language: String(checked("language", isLanguage)),
     browserLink: flag("browserLink"),
+    // Off deletes the sign-in of that browser, so a value of another form changes nothing
+    builtinBrowser:
+      typeof payload.builtinBrowser === "boolean"
+        ? payload.builtinBrowser
+        : null,
   };
 }

@@ -34,6 +34,8 @@ import { addSavedPriceRoutes } from "./account/saved-prices";
 import { AppUpdater } from "./AppUpdater";
 import { AppTray } from "./AppTray";
 import { BrowserLink } from "./browser-link";
+import { BuiltInBrowserData } from "./built-in-browser-data";
+import { CookieRequests } from "./cookie-requests";
 import { OverlayVisibility } from "./windowing/OverlayVisibility";
 import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
@@ -98,8 +100,16 @@ void startWhenReady(
     addSavedPriceRoutes(httpRoutes, account, logger);
     addPriceSharingRoute(httpRoutes, account, logger);
     sendPriceChecks(eventPipe, account, logger);
+    const cookieRequests = new CookieRequests();
     // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
-    new HttpProxy(httpRoutes, logger, browserLink);
+    new HttpProxy(httpRoutes, logger, browserLink, cookieRequests);
+    const builtInBrowser = new BuiltInBrowserData(
+      eventPipe,
+      logger,
+      browserLink,
+      cookieRequests,
+      session.defaultSession,
+    );
     addFileUploadRoutes(httpRoutes, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger);
@@ -158,6 +168,7 @@ void startWhenReady(
         textReader: new TextReader(eventPipe, logger),
         xboxControllers: new XboxControllers(eventPipe, logger),
         browserLink,
+        builtInBrowser,
         logger,
       });
       runInputHook(app, uIOhook);
@@ -169,6 +180,7 @@ void startWhenReady(
           overlay,
           browserLink,
           account,
+          builtInBrowser,
         );
       } catch (error) {
         dialog.showErrorBox(
@@ -182,11 +194,10 @@ void startWhenReady(
       tray.setAddresses(() => pageAddresses(address));
       settingsWindow.pageUrl =
         process.env.VITE_DEV_SERVER_URL || `${pageUrl(address)}/index.html`;
+      const ownPages = [settingsWindow.pageUrl, loopbackUrl(address)];
+      builtInBrowser.ownOrigins = ownPages.map((page) => new URL(page).origin);
       // Before the first page loads, so the built-in browser never opens a site without it
-      limitPermissions(session.defaultSession, [
-        settingsWindow.pageUrl,
-        loopbackUrl(address),
-      ]);
+      limitPermissions(session.defaultSession, ownPages);
       overlay.loadAppPage(address, runKey);
       printNetworkLink(address, runKey);
     };

@@ -506,6 +506,7 @@
     "browser_link_sign_in": "Sign in",
     "enable_browser": "Enable builtin browser",
     "builtin_browser_warning": "I am aware that future releases can potentially contain malicious code that can steal my POESESSID.",
+    "browser_data_left": "The data of the built-in browser could not be deleted. Restart Kalandra to try again.",
     "highlight_hint": "Your items will be highlighted even if this setting is off",
     "estimated_value": "Estimated value",
     "suggested_price": "Show estimated value (experimental)",

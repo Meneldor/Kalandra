@@ -147,6 +147,18 @@ describe("the searches", () => {
     expect(senders()).toEqual(["main", "main", "main"]);
   });
 
+  it("go through the browser after main deleted the app's own sign-in, also the first one when the site refuses it", async () => {
+    signedIn = ["main", "browser"];
+    await search();
+    signedIn = ["browser"];
+    tooComplex = ["main"];
+    refusal = { status: 400, hasLimits: false };
+    route.forgetAppSignIn();
+    await search();
+    await search();
+    expect(senders()).toEqual(["main", "main", "browser", "browser"]);
+  });
+
   it("stay in the app without a connected browser, and return there when it closes", async () => {
     Host.browserLink.value = NO_LINK;
     for (let count = 0; count < 2; count++) await search();

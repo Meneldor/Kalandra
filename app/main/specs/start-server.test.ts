@@ -48,6 +48,7 @@ beforeAll(async () => {
     { focus: { game: false, overlay: false } },
     { state: NO_LINK },
     { state: SIGNED_OUT },
+    { state: { isLeft: false } },
   );
   port = listened.port;
   key = keyOfWindows(runKey);

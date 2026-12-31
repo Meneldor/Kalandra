@@ -14,7 +14,7 @@ searches without a sign-in.
 | `settings-setup.vue` | the page: a row for each step, the open one with its component |
 | `SetupExtension.vue`, `SetupLogin.vue`, `SetupOverlays.vue` | steps 1, 2 and 4 |
 | `check-sign-in.ts` | `checkSignIn(leagueId)`: whether a search is signed in |
-| `site-sign-in.ts` | `useSiteSignIn()`: `check(leagueId)` keeps what a check found, and `link()` returns the sign-in that the steps use |
+| `site-sign-in.ts` | `useSiteSignIn()`: `check(leagueId)` keeps what a check found, `link()` returns the sign-in that the steps use, and `forget()` ends the found one after main deleted it |
 
 Step 3 is `price-check/LeagueAndAccount.vue`, which the Price check page shows too. Step 5 is `appraiser/SetupTab.vue`.
 

@@ -136,6 +136,12 @@ export class BrowserLink {
     this.publish();
   }
 
+  /** Notes that main deleted the app's own sign-in. */
+  forgetAppSignIn(): void {
+    this.isAppSignedIn = false;
+    this.publish();
+  }
+
   /** Returns the browser that is signed in to the trade site, or else one that has not shown it yet. */
   private pick(): Browser | undefined {
     const all = [...this.browsers];

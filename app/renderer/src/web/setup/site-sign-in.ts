@@ -13,16 +13,17 @@ import { checkSignIn } from "./check-sign-in";
 export const useSiteSignIn = createGlobalState(() => {
   const isFound = shallowRef(false);
   let changes = 0;
-  watch(
-    [() => tradeApi().host, () => AppConfig().language],
-    () => {
-      changes += 1;
-      isFound.value = false;
-    },
-    { flush: "sync" },
-  );
+  function forget() {
+    changes += 1;
+    isFound.value = false;
+  }
+  watch([() => tradeApi().host, () => AppConfig().language], forget, {
+    flush: "sync",
+  });
 
   return {
+    /** Forgets what the last check found, after main deleted the sign-in. */
+    forget,
     /** Returns what main says, or on a trade site that main says nothing about what the last check found. */
     link(): BrowserLinkState {
       const link = Host.browserLink.value;

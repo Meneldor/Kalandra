@@ -40,6 +40,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->CLIENT::last-area` | `line`, from before main followed the log | `GameLogWatcher` | `useScreenReader()`, `handleLastArea()` of the client log |
 | `MAIN->CLIENT::browser-link` | `isConnected`, `isSignedIn` (null before the trade site's first answer), `isAppSignedIn` (the app's own requests are signed in) | `BrowserLink`; `server.ts` sends the current state to a new client | `Host` (`Host.browserLink`) |
 | `MAIN->CLIENT::account` | [`AccountState`](account.md#public-contract) | `AccountLink`; `server.ts` sends the current state to a new client | `Host` (`Host.account`) |
+| `MAIN->CLIENT::built-in-browser-data` | `isLeft`: main could not delete the data of the built-in browser after the user turned it off | `BuiltInBrowserData`, after each deletion and the first failure; `server.ts` sends the current state to a new client | `connectStoredData()`, `LoadingAnimation.vue` ([built-in-browser.md](built-in-browser.md)) |
 | `CLIENT->MAIN::account-action` | `action`: `sign-in`, `cancel` or `sign-out` | `AccountBox.vue` | `AccountLink` |
 | `CLIENT->MAIN::price-sample` | [`PriceSample`](price-samples.md#the-format), only while the user shares price checks | `share-search.ts` | `sendPriceChecks()` |
 | `MAIN->CLIENT::log-problem` | `problem`: `not-found`, `outdated`, or null, also while the user does not let main read the log | `GameLogWatcher`, after each `update-host-config`, which every page sends when it loads, and when the game writes to an outdated log | `Host` (`Host.logProblem`) |
@@ -84,6 +85,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `expeditionPrices` | `overlayPrices()`: the Expedition prices | `GameCapture.update()` and `TextReader.update()` ([expedition-prices.md](expedition-prices.md)) |
 | `currencyFlip` | `isFlipOn()`: a hotkey or controller buttons for a currency flip, while the Appraiser Overlay is on | `GameCapture.update()` and `TextReader.update()` ([currency-flip.md](currency-flip.md)) |
 | `browserLink` | the price check's "Use my browser's sign-in to the trade site" | `BrowserLink.update()` |
+| `builtinBrowser` | the price check's "Enable builtin browser", or null from a page that got no `config.json` | `BuiltInBrowserData.update()` |
 
 - `ShortcutAction` is one hotkey and what it does. `shortcut` is key names joined by ` + `, with the modifiers first
   in the order `Ctrl`, `Shift`, `Alt` (`hotkeyToString()`), such as `Ctrl + Alt + D`. With `keepModKeys`, main

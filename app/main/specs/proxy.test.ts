@@ -9,6 +9,7 @@ import {
   vi,
 } from "vitest";
 import type { LinkReply, LinkRequest } from "../../ipc/browser-link";
+import { CookieRequests, LONGEST_WAIT_MS } from "../src/cookie-requests";
 import { HttpProxy } from "../src/proxy";
 import { Logger } from "../src/RemoteLogger";
 import { httpRoutes, runKey, server } from "../src/server";
@@ -29,7 +30,8 @@ const electron = vi.hoisted(() => ({
 
 // net.request answers every request with the options it was given and the body it received, in place
 // of the remote host. A path that ends in /plain-request or /plain-response gets an object that is
-// not a stream, one that ends in /fails gets the error Electron emits when the connection fails, and
+// not a stream, one that ends in /fails gets the error Electron emits when the connection fails, one that ends in
+// /hangs gets no answer, and
 // one that ends in /sets-cookie gets a response that sets a cookie and has the header of main's own answers.
 vi.mock("electron", async () => {
   const { EventEmitter } = await import("node:events");
@@ -56,7 +58,9 @@ vi.mock("electron", async () => {
             done();
           },
         });
+        const abort = () => request.emit("abort");
         request.on("finish", () => {
+          if (options.url.endsWith("/hangs")) return;
           if (options.url.endsWith("/fails")) {
             request.emit("error", new Error("net::ERR_CONNECTION_RESET"));
             return;
@@ -77,7 +81,7 @@ vi.mock("electron", async () => {
               );
           request.emit("response", response);
         });
-        return request;
+        return Object.assign(request, { abort });
       },
     },
   };
@@ -98,6 +102,7 @@ const logger = new Logger({
 let port = 0;
 /** The key of the run. */
 let key = "";
+const cookieRequests = new CookieRequests();
 /** Stands in for the browser link: keeps what the proxy passes on, and gives one reply. */
 const browser = {
   requests: [] as Array<Omit<LinkRequest, "id">>,
@@ -108,15 +113,20 @@ const browser = {
 
 beforeAll(async () => {
   // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
-  new HttpProxy(httpRoutes, logger, {
-    send: async (request) => {
-      browser.requests.push(request);
-      return await Promise.resolve(browser.reply);
+  new HttpProxy(
+    httpRoutes,
+    logger,
+    {
+      send: async (request) => {
+        browser.requests.push(request);
+        return await Promise.resolve(browser.reply);
+      },
+      noteAppSignIn: (headers) => {
+        browser.appRules.push(headers["x-rate-limit-rules"]);
+      },
     },
-    noteAppSignIn: (headers) => {
-      browser.appRules.push(headers["x-rate-limit-rules"]);
-    },
-  });
+    cookieRequests,
+  );
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
@@ -411,6 +421,50 @@ describe("the /proxy route", () => {
       expect(electron.forwarded).toEqual([`https://${path}`]);
     },
   );
+});
+
+describe("a request while main deletes the cookies of the session", () => {
+  const HEADERS = { [PROXY_HEADER]: "1" };
+  const PRICES = "/proxy/kalandra.ashoal.com/prices/standard.json";
+
+  it("waits for that at a trade site, and not at a host that gets no cookies", async () => {
+    let end: () => void = () => undefined;
+    const isDeleted = new Promise<void>((resolve) => (end = resolve));
+    const deleted = cookieRequests.pauseFor(async () => {
+      await isDeleted;
+    });
+    const search = get(port, fetchPath, HEADERS);
+    await get(port, PRICES, HEADERS);
+    const [prices] = electron.forwarded;
+    expect(electron.forwarded).toEqual([prices]);
+
+    end();
+    await deleted;
+    await search;
+    expect(electron.forwarded).toEqual([
+      prices,
+      "https://www.pathofexile.com/api/trade2/fetch/abc",
+    ]);
+  });
+
+  it("ends and gets a 502 when the trade site did not answer it before", async () => {
+    const answer = post(port, `${TRADE}/search/hangs`, "{}", HEADERS);
+    await vi.waitFor(() => {
+      expect(electron.forwarded).toHaveLength(1);
+    });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const deleted = cookieRequests.pauseFor(async () => {
+      await Promise.resolve();
+    });
+    await vi.advanceTimersByTimeAsync(LONGEST_WAIT_MS);
+    vi.useRealTimers();
+    await deleted;
+
+    expect(await answer).toEqual(FAILED);
+    expect(logger.history).toContain(
+      "error [proxy] Kalandra ended the request to delete its cookies (www.pathofexile.com)",
+    );
+  });
 });
 
 describe("a request with the sender browser", () => {

@@ -31,7 +31,7 @@ replaces it with `vi.mock("electron", ...)`.
   with the User-Agent of the overlay window, of a browser and with none, sends messages main cannot use, and sends
   client log entries from the overlay window and a browser tab.
 - `event-clients.test.ts` opens several `/events` clients and checks the events a new client receives first (the log
-  history, the updater state and the focus), and which client receives a `last-active` event after a connect, a
+  history, the updater state, the browser link, the account, the data of the built-in browser and the focus), and which client receives a `last-active` event after a connect, a
   `CLIENT->MAIN::used-recently` message and a close. After a close that leaves one client, it checks the `isOverlay`
   main reports for a browser and the overlay window. It also checks that the settings window never becomes that client.
 - `client-log-writer.test.ts` picks the writer from lists of fake clients.
@@ -41,11 +41,14 @@ replaces it with `vi.mock("electron", ...)`.
   an uploaded image as a window that `loadOwnPage()` loaded. It reads each directive
   of the `Content-Security-Policy` header on the page, a static file and an upload.
 - `user-agent.test.ts` names the User-Agent that Electron 44 returned on Windows.
+- `cookie-requests.test.ts` opens stand-ins for requests whose answers store a cookie, and deletes the cookies before, between and
+  after the answers. `built-in-browser-data.test.ts` saves the setting of the built-in browser in every order, also across a start and
+  after a failure, over a stand-in for the session that keeps what each site stored.
 - `proxy.test.ts` sends `/proxy` requests through the server's request check, with and without the `x-kalandra-proxy`
   header, from another origin and for hosts that differ from the list in case, a port, user info or a suffix. A fake
   `net.request` answers with the request and body it was given, or fails. It sends the page's `cookie` header to a trade
   site and to the other hosts, and reads the headers of a response that sets a cookie. The test also passes `set-cookie`
-  headers through the listener the proxy adds to the default session.
+  headers through the listener the proxy adds to the default session, and sends requests while the cookies are deleted.
 - `RemoteLogger.test.ts` writes more entries than the history keeps, and logs an `Error` and a string with
   `logRejection()`.
 - `renderer-log.test.ts` sends `CLIENT->MAIN::log-entry` payloads through `FakeServer` and reads the lines main's log
@@ -106,7 +109,8 @@ replaces it with `vi.mock("electron", ...)`.
   as its element do, and stops web views more often than the log names. `stop-log.test.ts` sets the clock of that limit.
 - `web-view-electron.test.ts` runs `web-view-in-electron.ts` in the real Electron, with a hidden window, made-up pages and
   the server of `server.ts`: pages that the web view keeps out, a sign-in through a second site, `blob:` workers and
-  frames, and what an `about:blank` page gets from the server. It runs only where Electron's program starts: `npm run dev`
+  frames, what an `about:blank` page gets from the server, and which data of the pages and of the app's own page is left after
+  `BuiltInBrowserData` deleted it. It runs only where Electron's program starts: `npm run dev`
   downloads it, or the folder in `ELECTRON_OVERRIDE_DIST_PATH` has it, and on Linux it needs GTK and a display. CI has
   neither of the two, so CI skips it.
 - `page-links.test.ts` passes web addresses, files, paths and other schemes to `isWebLink()` and `openWebLink()`, with a

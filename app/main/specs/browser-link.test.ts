@@ -315,6 +315,21 @@ describe("the state", () => {
     expect(logger.history).not.toContain("query");
   });
 
+  it("tells the pages that main deleted the sign-in of the app itself", async () => {
+    await FakeExtension.connect();
+    link.noteAppSignIn({ "x-rate-limit-rules": "Account,Ip" });
+    link.forgetAppSignIn();
+    link.forgetAppSignIn();
+    expect(states().map(({ isAppSignedIn }) => isAppSignedIn)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+
+    link.noteAppSignIn({ "x-rate-limit-rules": "Account,Ip" });
+    expect(link.state.isAppSignedIn).toBe(true);
+  });
+
   it("tells the pages and the log about a sign-in of the app itself, each once", async () => {
     link.noteAppSignIn({ "x-rate-limit-rules": "Ip", "x-rate-limit-ip": "1" });
     expect(states()).toEqual([]);

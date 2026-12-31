@@ -21,4 +21,5 @@ export const CONFIG: HostConfig = {
   currencyFlip: false,
   language: "ko",
   browserLink: false,
+  builtinBrowser: null,
 };

@@ -69,6 +69,11 @@ Host.onEvent("MAIN->OVERLAY::overlay-attached", () => {
   showMessage(problem && configNotice(problem));
   if (!problem) void noticeChangedTexts(); // It never rejects
 });
+
+// Save closes the settings, which say it too
+Host.onEvent("MAIN->CLIENT::built-in-browser-data", ({ isLeft }) => {
+  if (isLeft) showMessage(t("price_check.browser_data_left"));
+});
 </script>
 
 <style lang="postcss" module>

@@ -85,6 +85,17 @@ describe("readHostConfig", () => {
     }
   });
 
+  it("takes no setting of the built-in browser that has the wrong form, since off deletes its data", () => {
+    for (const value of [true, false, null]) {
+      const config = { ...CONFIG, builtinBrowser: value };
+      expect(read(config)).toEqual({ config, notes: [] });
+    }
+    for (const value of ["false", 0, undefined, {}]) {
+      const { config } = read({ ...CONFIG, builtinBrowser: value });
+      expect(config?.builtinBrowser).toBeNull();
+    }
+  });
+
   it.each(["clientLog", "libraryOutputPath"] as const)(
     "uses the default for the path %s when it is no text",
     (name) => {

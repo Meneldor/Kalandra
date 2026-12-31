@@ -113,6 +113,7 @@ function connectPage(game: GameWindow, capture: GameCapture) {
     textReader: { update: () => {} },
     xboxControllers: { update: () => {} },
     browserLink: { update: () => {} },
+    builtInBrowser: { update: () => {} },
     logger: new FakeLogger(),
   });
   return async (windowTitle: string) => {

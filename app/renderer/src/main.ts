@@ -7,6 +7,7 @@ import { connectParserSettings } from "./web/parser-settings";
 import { Host } from "./web/background/IPC";
 import { connectAppearance } from "./web/settings/appearance";
 import { connectTradeLists } from "./web/background/TradeData";
+import { connectStoredData } from "./web/price-check/built-in-browser/stored-data";
 import { startApp } from "./web/startup";
 import { clickWithCtrlOnMac } from "./web/ui/mac-ctrl-click";
 import { convertTextMarks } from "./web/map-check/saved-marks";
@@ -25,6 +26,7 @@ async function start() {
   connectParserSettings();
   connectAppearance();
   connectTradeLists();
+  connectStoredData();
   const i18nPlugin = await I18n.init(AppConfig().language);
   await Data.init(AppConfig().language);
   convertMapCheckMarks();

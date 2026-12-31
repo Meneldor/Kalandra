@@ -97,6 +97,14 @@ class FakeBrowserLink {
   }
 }
 
+class FakeBuiltInBrowser {
+  isOn: boolean | null | undefined;
+
+  update(isOn: boolean | null) {
+    this.isOn = isOn;
+  }
+}
+
 class FakeLogger {
   lines: string[] = [];
 
@@ -115,6 +123,7 @@ function createServices() {
     textReader: new FakeTextReader(),
     xboxControllers: new FakeXboxControllers(),
     browserLink: new FakeBrowserLink(),
+    builtInBrowser: new FakeBuiltInBrowser(),
     logger: new FakeLogger(),
   };
 }
@@ -188,6 +197,14 @@ describe("passHostConfig", () => {
       const sent = await sendConfig({ ...CONFIG, [name]: true });
 
       expect(switchesOn(sent)).toEqual([name]);
+    },
+  );
+
+  it.each([true, false, null])(
+    "passes %s as the setting of the built-in browser",
+    async (builtinBrowser) => {
+      const sent = await sendConfig({ ...CONFIG, builtinBrowser });
+      expect(sent.builtInBrowser.isOn).toBe(builtinBrowser);
     },
   );
 

@@ -192,7 +192,7 @@ older one on `pathofexile.com`, whose sign-in Kalandra's searches use, unless yo
 Requests that Kalandra sends to the trade site use the sign-in of the built-in browser, which is how a
 [private league](/private-leagues) search works. Its requests to other sites, such as its price service, send no
 cookies. When you turn the setting on, a warning about POESESSID appears. POESESSID is the cookie that keeps you
-signed in to pathofexile.com, and the built-in browser stores it where Kalandra's code can read it. [The sign-in of your own browser](/faq#does-kalandra-get-my-path-of-exile-sign-in) never reaches Kalandra.
+signed in to pathofexile.com, and the built-in browser stores it where Kalandra's code can read it. [The sign-in of your own browser](/faq#does-kalandra-get-my-path-of-exile-sign-in) never reaches Kalandra. When you turn the setting off, Kalandra [deletes the sign-in](/faq#how-do-i-delete-the-sign-in-of-the-built-in-browser) and closes an open page.
 
 ## Rate limits
 
@@ -241,7 +241,7 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Always show tier** | off | Shows the tier of every modifier, not only tiers 1 and 2. |
 | **Show DPS range of weapons** | off | Shows the lowest, average and highest DPS that Divine Orbs can give a weapon. See [Filters](#filters). |
 | **Use my browser's sign-in to the trade site** | on | Sends Kalandra's searches through its extension in your own browser when you are signed in to `pathofexile.com` there, also those of [the appraiser](/stash-prices#price-a-whole-tab). The trade site then allows more searches, and counts them for your account. Your browser adds the sign-in by itself, and Kalandra never gets, reads or stores its cookie, session or token. Below it, the page shows whether a browser is connected. |
-| **Enable builtin browser** | off | Opens **Trade** in the [built-in browser](#built-in-browser). |
+| **Enable builtin browser** | off | Opens **Trade** in the [built-in browser](#built-in-browser). Turning it off deletes the sign-ins and all other data of that browser. |
 | **Show indication on collapsed listings** | off | Off, the trade site shows one listing per seller. On, Kalandra gets every listing, groups each seller's listings itself and shows `× N`, which can send more requests. |
 | **Perform an auto search, when pressing** | both on | One toggle for each price check hotkey. See [Search](#search). |
 | **Extra time to prevent spurious Rate limiting** | 2 seconds | Added to each limit window the trade site reports, from 0.5 to 10. |

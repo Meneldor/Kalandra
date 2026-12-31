@@ -47,6 +47,13 @@ interface Results {
     Rights
   >;
   received: string[];
+  storedData: {
+    before: string[];
+    isEnded: boolean;
+    sitesWithCookies: string[];
+    after: string[];
+    ownPage: string[];
+  };
 }
 
 describe.runIf(electronStarts())("a web view in Electron", () => {
@@ -90,6 +97,17 @@ describe.runIf(electronStarts())("a web view in Electron", () => {
   it("signs in through a second site, and loads the workers and frames that need no request", () => {
     expect(results.signedIn).toBe(`${TRADE_SITE}/signed-in`);
     expect(results.parts).toEqual(["worker", "blank", "blob", "srcdoc"]);
+  });
+
+  it("loses its page and all of its data when the user turns the built-in browser off, and the app's page loses none", () => {
+    const stored = ["localStorage", "indexedDB", "caches", "cookie"];
+    expect(results.storedData).toEqual({
+      before: stored,
+      isEnded: true,
+      sitesWithCookies: ["127.0.0.1"],
+      after: [],
+      ownPage: stored,
+    });
   });
 
   it("gives an about:blank page of a page nothing more than that page has", () => {

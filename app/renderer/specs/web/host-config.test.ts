@@ -69,6 +69,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
     widgetOf<PriceCheckWidget>(config, "price-check").initialDelay = 120;
     widgetOf<PriceCheckWidget>(config, "price-check").expeditionPrices = true;
     widgetOf<PriceCheckWidget>(config, "price-check").browserLink = false;
+    widgetOf<PriceCheckWidget>(config, "price-check").builtinBrowser = true;
     widgetOf<LibraryWidget>(config, "library").libraryOutputPath =
       "D:\\Library";
 
@@ -94,7 +95,20 @@ describe("the settings that pushHostConfig() sends to main", () => {
       currencyFlip: true,
       language: "de",
       browserLink: false,
+      builtinBrowser: true,
     } satisfies HostConfig);
+  });
+
+  it("sends no setting of the built-in browser from a page that got no config.json, since off deletes its data", () => {
+    const config = actual.defaultConfig();
+    expect(pushedHostConfig(config).builtinBrowser).toBe(false);
+
+    const problem = { file: "config.json", message: "EBUSY", backup: "" };
+    Host.configProblem.value = { reason: "unreadable", ...problem };
+    expect(pushedHostConfig(config).builtinBrowser).toBeNull();
+    Host.configProblem.value = { reason: "no-config", ...problem };
+    expect(pushedHostConfig(config).builtinBrowser).toBe(false);
+    Host.configProblem.value = null;
   });
 
   it("sends no Expedition prices while the price overlay is off", () => {

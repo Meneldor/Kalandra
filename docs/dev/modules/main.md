@@ -23,7 +23,7 @@ The entry, the server and the app services, in `app/main/src/`:
   it shows the error box `Kalandra cannot start` and quits, and any other failure there logs
   `error [main] Cannot start the overlay:` with the stack. In development it also installs Vue Devtools.
   `uncaught-errors.ts` logs every uncaught error and unhandled rejection, of any type.
-- `server.ts` exports `server` (the `http.Server`), `httpRoutes`, `startServer(appUpdater, logger, overlay)`, which adds
+- `server.ts` exports `server` (the `http.Server`), `httpRoutes`, `startServer(appUpdater, logger, overlay, browserLink, account, builtInBrowser)`, which adds
   the `/config` route and the `/events` connection handler, listens and returns the address, and `eventPipe`, the
   `ServerEvents` pair of `onEventAnyClient(name, cb)` and `sendEventTo(target, event)`. A class that sends or handles
   messages takes `ServerEvents` in its constructor rather than importing `server.ts`. Every HTTP route listens on
@@ -34,7 +34,7 @@ The entry, the server and the app services, in `app/main/src/`:
   to every client, and `"last-active"` to the last active client: the one that connected or sent
   `CLIENT->MAIN::used-recently` last, or the one client left after a close, for which main emits `used-recently` with
   `isOverlay` true for the overlay window, by its User-Agent, and false for a browser. A new client receives the log
-  history, the current updater state, which the first update check can change after the page reads `GET /config`, and
+  history, the current updater state, which the first update check can change after the page reads `GET /config`, the browser link, the account, whether data of the built-in browser is left, and
   the current focus (`OverlayWindow.focus`), which a reloaded page would otherwise wait for. An `OVERLAY->MAIN::`
   message is ignored and logged unless the User-Agent of the client's WebSocket upgrade request ends in `kalandra-overlay`, which
   `nameOverlayWindow()` in `user-agent.ts` adds for the overlay window's page alone, not for a web view in it. A message that is not JSON, has no string `name`, names an event without a reader or a handler, or has a payload that its reader in `client-events.ts` does not accept ([ipc.md](ipc.md#invariants)) is ignored
@@ -62,7 +62,7 @@ The entry, the server and the app services, in `app/main/src/`:
   and a page on another site cannot ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)). It drops
   the `sec-*`, `host`, `origin`, `content-length`, `cookie` and `x-kalandra-proxy` request headers, sends the request
   through `net.request` with the User-Agent of `user-agent.ts`, `kalandra-main`, or `kalandra-appraiser` for the appraiser, and, only to an official trade site, the
-  session's cookies, which hold the sign-in of the built-in browser. It drops `content-encoding` and `set-cookie` from
+  session's cookies, which hold the sign-in of the built-in browser. `BuiltInBrowserData` deletes them when the user turns that browser off, and `CookieRequests` lets these requests wait meanwhile ([built-in-browser.md](built-in-browser.md)). It drops `content-encoding` and `set-cookie` from
   the response, and `x-kalandra-not-sent`, which only main's own answers have (`proxy-answers.ts`): `refused` with each 403. A search, exchange or fetch of listings that fails gets a 502, since the page's Chromium can send a request again after its connection closed. It removes the `Partitioned` attribute from every `set-cookie` in the default session, because
   Cloudflare sets it and `net.request` cannot give a partition key. An error logs `error [proxy] <message> (<host>)`.
 - `browser-link.ts`, `browser-route.ts`: `BrowserLink` waits for the [browser extension](extension.md#the-app) on port 28413 while
@@ -70,7 +70,7 @@ The entry, the server and the app services, in `app/main/src/`:
   resolves the trade site's answer, an `error` after 30 seconds or a closed connection, or null when no browser is connected. Of
   several browsers it uses the one that is signed in. It logs `info [BrowserLink]` lines with the limits that the sign-in brings, and
   broadcasts `MAIN->CLIENT::browser-link`. `noteAppSignIn(headers)` does the same for the app's own sign-in, which the proxy reads from
-  the answers to searches and listings. `answerFromBrowser()` is the part of `/proxy` for a request with the sender `browser` or `browser-appraiser`: it
+  the answers to searches and listings, and `forgetAppSignIn()` ends it. `answerFromBrowser()` is the part of `/proxy` for a request with the sender `browser` or `browser-appraiser`: it
   returns 503 with `x-kalandra-not-sent`, `no-browser` when none is connected and `browser-refused` when the extension does not request the address, and any other failure as a 502, logged as `error [proxy]`. `readReply()` cuts an `error` of the browser to one line of 300 characters and drops a header value above 1000, since both end up in the log (`logText()` in `payload-checks.ts`).
 - `RemoteLogger.ts`: `Logger.write(message)` prefixes the local time, adds the line to `history`, which keeps the last
   1000 entries (`HISTORY_ENTRIES`), and broadcasts `MAIN->CLIENT::log-entry`. `logRejection(logger, source, action)`

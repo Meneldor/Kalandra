@@ -56,6 +56,7 @@ contract, its invariants, its dependencies and its tests:
 | [config.md](modules/config.md) | `Config.ts` and `ConfigStore.ts`: the `Config` type, `defaultConfig()` and its defaults, `upgradeConfig()`, how the file is loaded and saved, and the next upgrade step |
 | [settings-import.md](modules/settings-import.md) | The import of the settings of Exiled Exchange 2: its route, the copy of the current settings, and how a config of the other app is converted |
 | [settings-window.md](modules/settings-window.md) | The settings in a window of their own, which the tray item opens without the game |
+| [built-in-browser.md](modules/built-in-browser.md) | The data that the pages of the built-in browser store, and how main deletes it when the user turns that browser off |
 | [guided-setup.md](modules/guided-setup.md) | `app/renderer/src/web/setup/`: the setup that opens once, its five steps, and how it checks the sign-in to the trade site |
 | [extension.md](modules/extension.md) | `extension/`: the browser extension of the website's stash page, its messages, how it loads an account's listings, its build and its tests |
 | [gamedata.md](modules/gamedata.md) | `tools/gamedata/`, the Python game data generator: its flags, its inputs, the image modes, the three files it writes per language, and its tests |

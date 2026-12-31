@@ -63,7 +63,16 @@ If your account is banned, contact [Path of Exile support](https://www.pathofexi
 adds the sign-in to your searches by itself, and Kalandra gets only the trade site's answer.
 
 The one exception is a sign-in that you make inside Kalandra itself, in its [built-in browser](/price-check#built-in-browser). That is off at
-first. The cookie of that sign-in stays on your computer, and Kalandra sends it only to the trade site.
+first. The cookie of that sign-in stays on your computer until you delete it, and Kalandra sends it only to the trade site.
+
+### How do I delete the sign-in of the built-in browser?
+
+Uncheck **Enable builtin browser** on the **Price check** page of the settings, and click **Save** if it shows. Kalandra then deletes the
+cookies and all other data of every site that you opened in the [built-in browser](/price-check#built-in-browser), also of a company such as Steam
+that you signed in with. Your settings and your sign-in with Discord stay. If Kalandra says that the data could not be deleted, restart it.
+
+The **Browser** button of an error opens that browser also while the setting is off, and versions up to 1.1.0 did not delete anything. In both
+cases, turn the setting on and off again.
 
 ### Does Kalandra search the trade site when I press no key?
 

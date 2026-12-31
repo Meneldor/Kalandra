@@ -6,7 +6,9 @@
 import type { IpcEventPayload } from "@ipc/types";
 import { Host } from "@/web/background/IPC";
 
-const isFileUnread = () => Host.configProblem.value?.reason === "unreadable";
+/** Returns whether this page got no config.json, so its settings are not the user's. */
+export const isFileUnread = () =>
+  Host.configProblem.value?.reason === "unreadable";
 
 /** Sends the page's settings to main, which writes them unless this page got no config.json. */
 export function sendConfig(contents: string): void {

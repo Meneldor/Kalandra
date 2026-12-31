@@ -33,6 +33,7 @@ import { CONTENT_SECURITY_POLICY } from "../../renderer/content-security-policy"
 import type { AccountLink } from "./account/AccountLink";
 import type { AppUpdater } from "./AppUpdater";
 import type { BrowserLink } from "./browser-link";
+import type { BuiltInBrowserData } from "./built-in-browser-data";
 import type { Logger } from "./RemoteLogger";
 import type { OverlayWindow } from "./windowing/OverlayWindow";
 
@@ -181,6 +182,7 @@ export async function startServer(
   overlay: Pick<OverlayWindow, "focus">,
   browserLink: Pick<BrowserLink, "state">,
   account: Pick<AccountLink, "state">,
+  builtInBrowser: Pick<BuiltInBrowserData, "state">,
 ): Promise<ListenAddress> {
   const configStore = new ConfigStore(eventPipe, logger);
   addSettingsImportRoutes(httpRoutes, logger, async () => {
@@ -262,9 +264,13 @@ export async function startServer(
       { name: "MAIN->CLIENT::log-entry", payload: { message: logger.history } },
       // The first update check starts before the page loads, so the state can change after GET /config
       { name: "MAIN->CLIENT::updater-state", payload: appUpdater.info },
-      // These two are sent to all pages only when they change
+      // These three are sent to all pages only when they change
       { name: "MAIN->CLIENT::browser-link", payload: browserLink.state },
       { name: "MAIN->CLIENT::account", payload: account.state },
+      {
+        name: "MAIN->CLIENT::built-in-browser-data",
+        payload: builtInBrowser.state,
+      },
       // OverlayWindow sends focus-change only when the focus moves, so a page that loads again gets the current focus here
       { name: "MAIN->OVERLAY::focus-change", payload: overlay.focus },
     ];

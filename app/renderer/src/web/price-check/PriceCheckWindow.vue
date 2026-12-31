@@ -106,6 +106,7 @@
       v-if="isBrowserShown"
       ref="browser"
       class="pointer-events-auto flex-1"
+      @close="closeBrowser"
     />
     <div v-else class="layout-column flex-1 min-w-0">
       <div
@@ -391,6 +392,7 @@ export default defineComponent({
       clickPosition,
       isBrowserShown,
       browser,
+      closeBrowser,
       closePriceCheck,
       title,
       stableOrbCost,

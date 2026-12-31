@@ -32,20 +32,21 @@ const signedIn = (mustAnswer: boolean): AccountState => ({
 
 describe("LoadingAnimation.vue", () => {
   let attach: () => void;
+  let sendStoredData: (payload: { isLeft: boolean }) => void;
   let unmount: () => void;
 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal("document", { documentElement: { lang: "" } });
     setupFetchMock();
-    const listeners: Array<(payload: undefined) => void> = [];
-    vi.mocked(Host.onEvent).mockImplementation((_, listener) => {
-      listeners.push(listener as (payload: undefined) => void);
+    vi.mocked(Host.onEvent).mockImplementation((name, listener) => {
+      if (name === "MAIN->OVERLAY::overlay-attached") {
+        attach = listener as typeof attach;
+      } else if (name === "MAIN->CLIENT::built-in-browser-data") {
+        sendStoredData = listener as typeof sendStoredData;
+      }
       return new AbortController();
     });
-    attach = () => {
-      for (const listener of listeners) listener(undefined);
-    };
     setupTests({ showAttachNotification: false });
   });
 
@@ -100,6 +101,19 @@ describe("LoadingAnimation.vue", () => {
   it("shows nothing without a problem while the notification is off", async () => {
     const texts = await textsFor(null);
     expect(texts()).not.toContain("Kalandra");
+  });
+
+  it("says that main could not delete the data of the built-in browser, since Save closed the settings", async () => {
+    const texts = await textsFor(null);
+    sendStoredData({ isLeft: false });
+    await nextTick();
+    expect(texts()).not.toContain("Kalandra");
+
+    sendStoredData({ isLeft: true });
+    await nextTick();
+    expect(texts()).toContain(
+      "The data of the built-in browser could not be deleted. Restart Kalandra to try again.",
+    );
   });
 
   describe("after the website's terms or privacy policy changed", () => {

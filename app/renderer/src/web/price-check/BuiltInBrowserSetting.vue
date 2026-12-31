@@ -6,6 +6,9 @@
     <div v-if="builtinBrowser" class="mt-1">
       {{ t(":builtin_browser_warning") }}
     </div>
+    <div v-else-if="isStoredDataLeft" class="mt-1 text-red-400" role="status">
+      {{ t(":browser_data_left") }}
+    </div>
   </div>
 </template>
 
@@ -15,8 +18,9 @@ import { useI18nNs } from "@/web/i18n";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
+import { isStoredDataLeft } from "./built-in-browser/stored-data";
 
-/** The switch of the browser in the overlay, whose sign-in the app can read, with a warning that says so. */
+/** The switch of the browser in the overlay, whose sign-in the app can read, with a warning that says so. Off deletes it. */
 export default defineComponent({
   components: { UiCheckbox },
   props: configProp(),
@@ -24,6 +28,7 @@ export default defineComponent({
     const { t } = useI18nNs("price_check");
     return {
       t,
+      isStoredDataLeft,
       builtinBrowser: configModelValue(
         () => requireWidget<PriceCheckWidget>("price-check", props.config),
         "builtinBrowser",
