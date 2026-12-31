@@ -770,27 +770,6 @@ export function createTradeRequest(
   }
   for (const stat of stats) {
     if (stat.not) continue;
-    if (stat.statRef === "Only affects Passives in # Ring") {
-      const metaSource = stat.roll;
-      if (!metaSource?.bounds) continue;
-      const metamorphosisCount = metaSource.bounds.max;
-      const metamorphosisCurrent = metaSource.min as number;
-      const builtTradeFilter = Array.from(
-        { length: metamorphosisCount },
-        (_, index) => ({
-          id: `${stat.tradeId[0]}|${index + 1}`,
-          disabled: index + 1 !== metamorphosisCurrent,
-        }),
-      );
-      query.stats.push({
-        type: "count",
-        value: { min: 1 },
-        disabled: stat.disabled,
-        filters: builtTradeFilter,
-      });
-      continue;
-    }
-
     const queries =
       optionValueQueries(stat) ??
       stat.tradeId.map((id) => tradeIdToQuery(id, stat));
