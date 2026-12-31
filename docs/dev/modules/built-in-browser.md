@@ -13,6 +13,7 @@ pages share Electron's `session.defaultSession` with Kalandra's own page and wit
 | `app/ipc/built-in-browser.ts` | the message `MAIN->CLIENT::built-in-browser-data` |
 | `app/renderer/src/web/price-check/built-in-browser/stored-data.ts` | `connectStoredData()`: what a page does with that message, and `isStoredDataLeft` |
 | `app/renderer/src/web/price-check/BuiltInBrowserSetting.vue` | the setting, on the Price check page and in the guided setup |
+| `browser-warning.ts` and `BrowserWarning.vue` beside `stored-data.ts` | `useBrowserWarning()`: the warning before a page opens while the setting is off, which turns the setting on |
 
 ## What is stored where
 
@@ -30,7 +31,8 @@ pages share Electron's `session.defaultSession` with Kalandra's own page and wit
    no `config.json` sends null, which changes nothing, since its default is off.
 2. While the setting is on, the file `apt-data/built-in-browser-on` exists. Off deletes the data only when it does, and then the file. So a
    setting that changed in the file, by an import or right before Kalandra closed counts too, and a failed deletion runs again at the next
-   save or start. A user whose setting was off all the time keeps what the **Browser** button of an error stored. A dev run has the file
+   save or start. No page opens while the setting is off: the **Browser** button of an error shows the warning first, and accepting it turns
+   the setting on, calls `pushHostConfig()` and saves the config file before the page opens. A dev run has the file
    `built-in-browser-on.dev`, because it has its own settings but the same session.
 3. Main ends the process of each open page and closes it. Then `pauseFor()` waits up to 5 seconds for the open requests with cookies and
    ends the rest, which get a 502. New ones wait.
@@ -55,6 +57,6 @@ of the overlay say it. No line has a cookie.
 
 `built-in-browser-data.test.ts` and `cookie-requests.test.ts` in `app/main/specs/` use a stand-in for the session, and
 `web-view-electron.test.ts` deletes the data of made-up pages in the real Electron. In the renderer, `stored-data.test.ts` covers the message
-and the setting, and `autosave.test.ts` that Cancel sends nothing. On 2026-12-31 the server, the proxy and `BuiltInBrowserData` also ran in Electron
+and the setting, `browser-warning.client.test.ts` the warning, and `autosave.test.ts` that Cancel sends nothing. On 2026-12-31 the server, the proxy and `BuiltInBrowserData` also ran in Electron
 44 with made-up sites over HTTPS: a second start found no cookie on the disk, and the price file came from the cache. The real sites are part of
 [host task 006](../host/tasks/006-trade-site-sign-in.md).

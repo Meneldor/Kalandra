@@ -71,8 +71,8 @@ Uncheck **Enable builtin browser** on the **Price check** page of the settings, 
 cookies and all other data of every site that you opened in the [built-in browser](/price-check#built-in-browser), also of a company such as Steam
 that you signed in with. Your settings and your sign-in with Discord stay. If Kalandra says that the data could not be deleted, restart it.
 
-The **Browser** button of an error opens that browser also while the setting is off, and versions up to 1.1.0 did not delete anything. In both
-cases, turn the setting on and off again.
+In versions up to 1.1.1, the **Browser** button of an error also opened that browser while the setting was off, and versions up to 1.1.0 did not
+delete anything. In both cases, turn the setting on and off again.
 
 ### Does Kalandra search the trade site when I press no key?
 

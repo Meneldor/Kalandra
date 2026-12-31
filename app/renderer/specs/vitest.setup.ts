@@ -25,6 +25,8 @@ vi.mock("@/web/Config", async () => {
       Never: 6,
     },
     poeWebApi: () => "www.pathofexile.com",
+    pushHostConfig: vi.fn(),
+    saveConfig: vi.fn(),
   };
 });
 let mockConfig: Config;

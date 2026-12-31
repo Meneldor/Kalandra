@@ -191,7 +191,7 @@ older one on `pathofexile.com`, whose sign-in Kalandra's searches use, unless yo
 
 Requests that Kalandra sends to the trade site use the sign-in of the built-in browser, which is how a
 [private league](/private-leagues) search works. Its requests to other sites, such as its price service, send no
-cookies. When you turn the setting on, a warning about POESESSID appears. POESESSID is the cookie that keeps you
+cookies. When you turn the setting on, a warning about POESESSID appears. The **Browser** button of an error shows it too while the setting is off, and **Enable builtin browser** below the warning turns the setting on and opens the page. POESESSID is the cookie that keeps you
 signed in to pathofexile.com, and the built-in browser stores it where Kalandra's code can read it. [The sign-in of your own browser](/faq#does-kalandra-get-my-path-of-exile-sign-in) never reaches Kalandra. When you turn the setting off, Kalandra [deletes the sign-in](/faq#how-do-i-delete-the-sign-in-of-the-built-in-browser) and closes an open page.
 
 ## Rate limits
@@ -214,7 +214,7 @@ the bottom of the screen, beside the window, turns red while requests wait for a
   or suffix. A modifier line that Kalandra cannot match to a stat the trade site searches for its modifier type
   shows as **Not recognized modifier**, without a filter.
 - **POE2 language doesn't match Kalandra**: set the same language in the game and in the General settings.
-- **Trade site request failed**: **Retry** sends the search again and **Browser** opens it in the built-in browser.
+- **Trade site request failed**: **Retry** sends the search again and **Browser** opens it in the [built-in browser](#built-in-browser).
   After [Query is too complex](/complex-query), **Trade** opens it in your default browser. The other common message is [Invalid JSON](/invalid-json).
 - **Failed to load leagues**: read [Failed to load leagues](/failed-load-leagues).
 - For an unidentified unique, the window lists the uniques with that base type. Click the one you have.

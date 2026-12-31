@@ -93,6 +93,11 @@
             :advanced-check="advancedCheck"
           />
         </template>
+        <browser-warning
+          v-if="isWarningShown"
+          @accept="acceptWarning"
+          @cancel="dismissWarning"
+        />
         <div v-if="isBrowserShown" class="bg-gray-900 px-6 py-2 truncate">
           <i18n-t keypath="app.toggle_browser_hint" tag="div">
             <span class="bg-gray-400 text-gray-900 rounded px-1">{{
@@ -147,7 +152,9 @@ import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import CheckedItem from "./CheckedItem.vue";
 import BackgroundInfo from "./BackgroundInfo.vue";
+import BrowserWarning from "./built-in-browser/BrowserWarning.vue";
 import BuiltInBrowser from "./built-in-browser/BuiltInBrowser.vue";
+import { useBrowserWarning } from "./built-in-browser/browser-warning";
 import { MainProcess, Host } from "@/web/background/IPC";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
@@ -190,6 +197,7 @@ export default defineComponent({
     CheckedItem,
     UnidentifiedResolver,
     BackgroundInfo,
+    BrowserWarning,
     BuiltInBrowser,
     RelatedItems,
     RateLimiterState,
@@ -368,16 +376,20 @@ export default defineComponent({
 
     const browser = shallowRef<InstanceType<typeof BuiltInBrowser>>();
 
-    function showBrowser(url: string) {
+    function openBrowser(url: string) {
       wm.setFlag(props.config.wmId, "has-browser", true);
       void nextTick(() => browser.value?.open(url)); // Nothing waits for the page to open
     }
 
+    const { isWarningShown, showPage, acceptWarning, dismissWarning } =
+      useBrowserWarning(() => props.config, openBrowser);
+
     function closeBrowser() {
+      dismissWarning();
       wm.setFlag(props.config.wmId, "has-browser", false);
     }
 
-    provide<(url: string) => void>("builtin-browser", showBrowser);
+    provide<(url: string) => void>("builtin-browser", showPage);
 
     const { t } = useI18n();
 
@@ -393,6 +405,9 @@ export default defineComponent({
       isBrowserShown,
       browser,
       closeBrowser,
+      isWarningShown,
+      acceptWarning,
+      dismissWarning,
       closePriceCheck,
       title,
       stableOrbCost,
