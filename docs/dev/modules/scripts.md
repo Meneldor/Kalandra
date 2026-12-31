@@ -110,7 +110,7 @@ The Discord workflow runs `python3 tools/scripts/releasepost.py <file>` on GitHu
 Discord server: an embed with the name, the notes and the icon, and a button for the Windows file, the Linux file and the page of the release.
 
 - An issue in the notes, such as `#53`, becomes a link. Notes above Discord's limit of 4,096 characters end after a whole line, with a link to the rest.
-- The post is not changed when someone edits the release. It notifies nobody by name.
+- The post is not changed when someone edits the release. It notifies nobody by name. The workflow sends a pre-release to a channel of its own.
 - A file it cannot read, or a draft, exits with 2, and nothing is sent.
 
 ### hidecommands.py
@@ -223,7 +223,8 @@ Changed paths job. So the tests need git and bash, which Git for Windows include
 strict mode on `tools/scripts/`: `tools/scripts/ruff.toml` extends `services/prices/ruff.toml` and allows `print`, and
 `pyrightconfig.json` at the repo root covers both folders. `test_workflows.py` reads `.github/workflows/`: which jobs
 have a token that can write, that none of them runs npm code, and that Comments and Reviews run the script of `master` on GitHub's runners. It also runs the steps of both `upload` jobs in bash
-with stand-ins for `gh` and `jq`, and compares the uploaded files with those of a release. Windows skips that part.
+with stand-ins for `gh` and `jq`, and compares the uploaded files with those of a release. `test_discord_workflow.py` checks
+that each release is posted once, and in the right channel. Windows skips the parts that run steps of these workflows.
 CI runs the tests under coverage.py and fails below the floor in `tools/scripts/.coveragerc`, 98.0% of lines and
 branches on 30 Dec 2026.
 

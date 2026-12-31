@@ -46,7 +46,7 @@ class WorkflowError(Exception):
 class Expression:
     """Computes a GitHub expression made of names, strings, brackets, fromJSON and the operators of ``_TOKEN``."""
 
-    def __init__(self, text: str, names: Mapping[str, str]) -> None:
+    def __init__(self, text: str, names: Mapping[str, str | bool]) -> None:
         rest = _TOKEN.sub("", text).strip()
         if rest:
             raise WorkflowError(rest)
@@ -60,6 +60,13 @@ class Expression:
         if self._tokens:
             raise WorkflowError(self._tokens)
         return json.loads(str(value))
+
+    def value(self) -> str | bool:
+        """Returns the value of the whole expression."""
+        value = self._or()
+        if self._tokens:
+            raise WorkflowError(self._tokens)
+        return value
 
     def _take(self, token: str) -> bool:
         found = self._tokens[:1] == [token]

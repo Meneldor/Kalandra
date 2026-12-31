@@ -118,7 +118,7 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
 8. **Write the release notes and publish.** GitHub creates the tag `vX.Y.Z` on the head of `master`
    when you publish, so publish before anything else is pushed to `master`. You should see:
    - a run of the Docs workflow, after which the download page links to `X.Y.Z`, and still to the older dmg for macOS;
-   - a run of the Discord workflow, which posts the release notes in the releases channel;
+   - a run of the Discord workflow, which posts the release notes in the releases channel, or in the pre-releases channel for a pre-release;
    - an installed copy finds the update at its next check, which runs at startup and every 16
      hours (`app/main/src/AppUpdater.ts`). The NSIS install and the AppImage download it and install
      it on exit. The portable exe only reports it. The macOS build reports it too, once the
@@ -128,7 +128,7 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
    To give a fix to a few people without an update for everyone, publish it as a pre-release. Installed copies then
    find no update, since the updater reads GitHub's latest release, which is never a pre-release. The download page
    links to it all the same. `gh release edit vX.Y.Z --prerelease=false --latest` offers it to everyone later. Then set its version in `README.md` too.
-   Discord gets no second post from that. To send one, start the Discord workflow by hand with the tag.
+   The Discord workflow then posts its notes in the releases channel too, so bring them up to date first.
 9. `git ls-remote --tags origin vX.Y.Z` then prints the tag, on the commit that was the head of
    `master` when you published.
 
@@ -156,8 +156,9 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
 - **`mv: cannot stat` in `Give the files their names in the release`.** electron-builder wrote a file under another
   name. Compare the names in the logs of the `package` jobs with that step in `main.yml`. The names in the release stay
   the ones in step 7.
-- **The Discord workflow fails.** With a 404, the webhook in the releases channel is gone. Make a new one in Discord, and store its address with
-  `gh secret set DISCORD_RELEASES_WEBHOOK --repo davidcristian/Kalandra`, which asks for it. Then re-run the job.
+- **The Discord workflow fails.** With a 404, the webhook of the channel is gone. Make a new one in Discord, and store its address with
+  `gh secret set DISCORD_RELEASES_WEBHOOK --repo davidcristian/Kalandra`, or `DISCORD_PRERELEASES_WEBHOOK` for the
+  pre-releases channel, which asks for it. Then re-run the job.
 - **An upload fails with HTTP 403.** The token cannot write releases. Check that the `upload` job
   in `main.yml` or `macos.yml` still has `permissions: contents: write`.
 - **A published release already has this version.** Build uploads nothing into it. Set a new version and start again

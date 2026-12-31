@@ -1,9 +1,10 @@
 name: Discord
 
-# Posts each release and pre-release in the Discord server.
+# Posts each release and pre-release in its own channel of the Discord server.
 on:
   release:
-    types: [published]
+    # A pre-release that becomes a full release is only "released"
+    types: [published, released]
   workflow_dispatch:
     inputs:
       tag:
@@ -16,6 +17,8 @@ permissions:
 jobs:
   post:
     name: Post
+    # GitHub sends both events for a full release
+    if: github.event.action != 'published' || github.event.release.prerelease
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -32,9 +35,12 @@ jobs:
           python3 tools/scripts/releasepost.py "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/post.json"
       - name: Send it
         env:
-          # Whoever has this address can write in the channel
-          WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          # Whoever has one of these addresses can write in its channel
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          DISCORD_PRERELEASES_WEBHOOK: ${{ secrets.DISCORD_PRERELEASES_WEBHOOK }}
         run: |
-          test -n "$WEBHOOK" || { echo "The secret DISCORD_RELEASES_WEBHOOK is not set"; exit 1; }
+          early="$(jq -r .prerelease "$RUNNER_TEMP/release.json")"
+          if [ "$early" = true ]; then secret=DISCORD_PRERELEASES_WEBHOOK; else secret=DISCORD_RELEASES_WEBHOOK; fi
+          test -n "${!secret}" || { echo "The secret $secret is not set"; exit 1; }
           curl --silent --show-error --fail-with-body --retry 5 --header "Content-Type: application/json" \
-            --data "@$RUNNER_TEMP/post.json" "$WEBHOOK?with_components=true"
+            --data "@$RUNNER_TEMP/post.json" "${!secret}?with_components=true"
