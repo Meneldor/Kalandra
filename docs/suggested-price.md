@@ -70,7 +70,8 @@ For example: **Estimated value:** `~ 5 ex (5 ~ 6 ex)` **high reliability**, afte
 - The range in brackets, from a price for a quick sale to one to try when you can wait. Each end has its own currency, such as
   `4 c ~ 1.8 div`, and one price shows when both ends are the same.
 - The reliability: **high reliability**, **medium reliability** or **low reliability**.
-- **too few listings** when fewer than three sellers are left to count.
+- **too few listings** when fewer than three sellers are left to count. A corrupted item is compared only with corrupted
+  ones, which can be few: click **Corrupted** until it shows **Corrupted / Not Corrupted**, then **Search**, to compare it with both.
 
 Point at the line to see that the feature is experimental, how many sellers the price counts and how many it left
 out as likely price fixing.

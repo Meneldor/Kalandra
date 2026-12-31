@@ -102,6 +102,22 @@ describe("a second fetch without a readable listing", () => {
   });
 });
 
+it("prices a corrupted item from corrupted listings", async () => {
+  item = parseClipboard(
+    `${RareItem.rawText}--------\nCorrupted\n`,
+  )._unsafeUnwrap();
+  let site: ReturnType<typeof openTradeSite> | undefined;
+
+  await price(savedListings().slice(0, 10), (opened) => {
+    site = opened;
+  });
+
+  expect(site?.searched).toHaveProperty(
+    "query.filters.misc_filters.filters.corrupted.option",
+    "true",
+  );
+});
+
 it("prices a magic item from listings of its category and rarity with its valuable modifier and the same empty suffix", async () => {
   item = parseClipboard(
     MagicGoldRing.rawText.replace(/\{ Suffix[^]*$/, ""),

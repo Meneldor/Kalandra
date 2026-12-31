@@ -71,7 +71,7 @@ The filters set what the trade search looks for. Kalandra turns some on by defau
 
 - The item name button shows what the search matches: a unique's name, a base type, or a category such as
   **Category: Boots**. When it shows a category, click it to search by the base type instead, as a charm
-  starts, and click again to go back. **Corrupted** or **Not Corrupted** next to it switches the corrupted filter. A magic
+  starts, and click again to go back. Next to it is the corrupted filter, which starts as your item is: **Corrupted** finds only corrupted items, **Not Corrupted** only others, and **Corrupted / Not Corrupted** both. Click it for the next one. A waystone has none, so its search finds both. A magic
   item is searched among magic items only: click **Magic** to search every rarity but unique. Its **Empty Modifier** filter limits the search to those with the same empty prefix or suffix.
 - Property buttons such as **Item Level:**, **Sockets:** (without those of a bound augment), **Quality:** and **Stock:** turn on or off when you click the name. Type a value in the field, or right-click the field to clear it.
 - The stats button (for example **4 of 8, stats**) counts the stat filters that are on and hides or shows the stat

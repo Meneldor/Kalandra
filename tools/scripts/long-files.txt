@@ -15,10 +15,10 @@
 410 app/renderer/src/web/price-check/PriceCheckWindow.vue
 602 app/renderer/src/web/price-check/filters/FilterModifier.vue
 436 app/renderer/src/web/price-check/filters/FiltersBlock.vue
-438 app/renderer/src/web/price-check/filters/create-item-filters.ts
+432 app/renderer/src/web/price-check/filters/create-item-filters.ts
 848 app/renderer/src/web/price-check/filters/create-stat-filters.ts
 457 app/renderer/src/web/price-check/filters/pseudo/index.ts
 591 app/renderer/src/web/price-check/filters/pseudo/item-property.ts
 400 app/renderer/src/web/price-check/trade/TooltipItem.vue
-1595 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
+1590 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
 594 app/renderer/src/web/settings/SettingsWindow.vue

@@ -26,8 +26,8 @@ export interface ItemFilters {
   socketNumber?: FilterNumeric;
   augmentSockets?: FilterNumeric;
   corrupted?: {
-    value: boolean;
-    exact?: boolean;
+    /** `any` searches corrupted and uncorrupted items. */
+    value: boolean | "any";
   };
   fractured?: {
     value: boolean;

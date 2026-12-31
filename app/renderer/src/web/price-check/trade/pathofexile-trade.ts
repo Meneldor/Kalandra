@@ -533,15 +533,13 @@ export function createTradeRequest(
     );
   }
 
-  if (
-    (filters.corrupted?.value === false || filters.corrupted?.exact) &&
-    filters.corrupted &&
-    (!filters.sanctified || (filters.sanctified && filters.sanctified.disabled))
-  ) {
+  const corrupted = filters.corrupted?.value;
+  const mayBeSanctified = filters.sanctified && !filters.sanctified.disabled;
+  if (corrupted === true || (corrupted === false && !mayBeSanctified)) {
     propSet(
       query.filters,
       "misc_filters.filters.corrupted.option",
-      filters.corrupted.value ? "true" : "false",
+      corrupted ? "true" : "false",
     );
   }
 
@@ -565,10 +563,7 @@ export function createTradeRequest(
     propSet(query.filters, "misc_filters.filters.mirrored.option", "false");
   }
 
-  if (
-    filters.sanctified ||
-    (filters.corrupted?.value === true && !filters.corrupted?.exact)
-  ) {
+  if (filters.sanctified || corrupted === "any") {
     if (filters.sanctified?.disabled) {
       propSet(query.filters, "misc_filters.filters.sanctified.option", "false");
     }
