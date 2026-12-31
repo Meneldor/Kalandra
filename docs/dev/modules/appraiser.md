@@ -29,7 +29,8 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   reader, the pricer and the gems their state. When that turns false, both stop their timers, send no further request and forget their lists, and the gems that wait are dropped. A gem that is searched
   at that moment can still send its two fetches.
 - **The reader** (`stash-reader.ts`, `account-read.ts`): searches the account's listings without a price, newest first, and fetches those it does not
-  know. It runs at the start, when the player enters a hideout (at most once per `intervalMinutes`), and up to 3 times, a minute apart, after the
+  know. It runs at the start, again as soon as a browser connects when the last check failed for want of a sign-in (the extension
+  connects some seconds after the start), when the player enters a hideout (at most once per `intervalMinutes`), and up to 3 times, a minute apart, after the
   hotkey showed the tab. **Load all** splits the account by item level, category and stack size (`full-read.ts`), since a search returns 50 listings. When the
   trade site marks an answer as `inexact`, its newest listings are missing, so the reader searches the items with an item level instead. That happens on an account with
   hundreds of listings. **Load all** then also finds the gems and the currency.
@@ -51,7 +52,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - `tab_differs` shows after a check that ended after the picture, or at most a minute before it, since such a check can bring the prices instead. `tab_outdated` shows when the
   reader cannot check: at the search limit, after an error or while the site limits the rate.
 - **Without a picture** (Linux, macOS) the hotkey shows the prices over any open tab, at the place from the settings. The pricing mode hides them.
-- The panel says whether the user or the server turned it off. After an error the reader waits for the interval. A `403` of the
+- The panel says whether the user or the server turned it off. After an error the reader waits for the interval, or for a browser when the site asked for a sign-in and none was connected. A `403` of the
   trade site, which can mean that it blocks the appraiser, is such an error.
 
 ## Try it without the server's file

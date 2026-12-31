@@ -1,6 +1,6 @@
 # ADR-0019: The user's searches can use the sign-in of their browser
 
-**Status:** Accepted (2026-12-29)
+**Status:** Accepted (2026-12-31)
 
 ## Context
 
@@ -20,7 +20,8 @@ their own.** Reason: without a sign-in the site answers only simple searches, so
 2026-12-30). The site counts these searches for the user's account, so a block of them can reach the account. The maintainer decided it.
 
 **3. The app's own sign-in comes first.** The app's own first request of each kind shows whether it is signed in, from the rule
-`Account` in `x-rate-limit-rules`, or from a `401`, which has no such header. When it is not, and a browser is connected, the next ones go through the browser. After an
+`Account` in `x-rate-limit-rules`, or from a refusal for want of a sign-in, which can lack that header: a `401`, or the error
+`Query is too complex`, since the site allows fewer filters without one. When it is not, and a browser is connected, the next ones go through the browser. After an
 answer that shows no sign-in there either, the app sends its own for a minute, so a new sign-in counts soon. The log and the
 setting name the sign-in that is used, since a connected browser that gets no search looks like a fault.
 
@@ -38,8 +39,9 @@ program on that port gets no other page of the account.
 **7. A request is never sent twice.** When no browser is connected, or the extension does not request the address, main says that it
 sent nothing, and the page sends the request itself, once. After any other failure, such as a browser that closes before the answer, the
 user gets the error, since the site may have got the request. That includes a request that the extension held back for the limits, since the
-site counts the app's own by the same address. The one exception is a `401`: the site did not search
-then, so the browser sends the user's request once. The currency exchange refused the app's own requests on 2026-12-29.
+site counts the app's own by the same address. The one exception is such a refusal of the app's own request: the site did not search
+then, so the browser sends the request once. The currency exchange answered the app with a `401` on 2026-12-29, and the search of the user's
+tab with `Query is too complex` on 2026-12-30.
 
 **8. It is on by default, with a setting that closes the port.** The maintainer wants the higher limit without a step for the user.
 It has no effect without the extension.

@@ -19,7 +19,7 @@ import {
 } from "./common";
 import { RateLimiter } from "./RateLimiter";
 import { tradeApi } from "./search-site";
-import { NotSentError } from "./trade-response";
+import { isSignInRefusal, NotSentError } from "./trade-response";
 
 type TradeRequestKind = keyof typeof RATE_LIMIT_RULES;
 /** What asks for a request: `appraiser` for a search that no click started, which has a name of its own on both ways. */
@@ -153,9 +153,23 @@ async function sendThroughBrowser(
   }
 }
 
+/** Returns whether the site refused the app's own request without a sign-in, and the browser can send it with one. */
+async function canBrowserRepeat(
+  kind: TradeRequestKind,
+  response: Response,
+): Promise<boolean> {
+  const isSignedIn = isAppSignedIn[kind];
+  if (isSignedIn === true) return false;
+  if (isSignedIn === false && !usesBrowser(kind)) return false;
+  if (!(await isSignInRefusal(response))) return false;
+  // A refusal without the limits is all that shows the missing sign-in, also to a browser that connects later
+  isAppSignedIn[kind] = false;
+  return usesBrowser(kind);
+}
+
 /**
  * Sends a request to `<path>` of the trade site's API when its limits allow it, and returns the site's answer. Throws a
- * NotSentError when main forwards no such request. The site gets it once, or again after it asked for a sign-in.
+ * NotSentError when main forwards no such request. The site gets it once, or again after it refused it without a sign-in.
  */
 export async function sendTradeRequest(
   kind: TradeRequestKind,
@@ -170,7 +184,7 @@ export async function sendTradeRequest(
     return await sendAs(sender, false, kind, path, init);
   }
   const response = await sendAs(sender, false, kind, path, init);
-  if (response.status !== NEEDS_SIGN_IN || !usesBrowser(kind)) return response;
+  if (!(await canBrowserRepeat(kind, response))) return response;
   // The site did not search, so the browser can still send the request
   return (await sendThroughBrowser(sender, kind, path, init)) ?? response;
 }

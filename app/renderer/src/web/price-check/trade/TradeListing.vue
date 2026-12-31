@@ -125,6 +125,7 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
+import { TOO_COMPLEX } from "./trade-response";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ExtractionValue from "./ExtractionValue.vue";
 import SuggestedPrice from "./SuggestedPrice.vue";
@@ -197,7 +198,7 @@ export default defineComponent({
       },
       error,
       errorFix: computed(() => {
-        if (error.value?.startsWith("Query is too complex.")) {
+        if (error.value?.startsWith(TOO_COMPLEX)) {
           return t(":fix_complex_query");
         }
 

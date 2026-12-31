@@ -9,6 +9,8 @@ import type * as Route from "@/web/price-check/trade/trade-route";
 
 const SEARCH = "www.pathofexile.com/api/trade2/search/Standard";
 const CONNECTED = { ...NO_LINK, isConnected: true };
+const TOO_COMPLEX =
+  "Query is too complex. Please reduce the amount of filters used. Logging in will increase this limit.";
 
 let site = "www.pathofexile.com";
 let newTradeSite = false;
@@ -28,6 +30,9 @@ let signedIn: RequestSender[];
 let unsent: RequestSender[];
 /** Whether the trade site answers only a signed-in request, as the currency exchange did on 2026-12-29. */
 let needsSignIn: boolean;
+/** The senders whose searches the trade site refuses as too complex, and how it answers them. */
+let tooComplex: RequestSender[];
+let refusal: { status: number; hasLimits: boolean };
 /** When the trade site got each request from this address. */
 let counted: number[];
 /** Whether the requests end without an answer of the trade site. */
@@ -70,22 +75,25 @@ async function proxy(
       return `${counted.filter((at) => at > from).length}:${window}:0`;
     })
     .join();
+  const headers: Record<string, string> = signedIn.includes(sender)
+    ? {
+        "x-rate-limit-rules": "Account,Ip",
+        "x-rate-limit-account": "3:5:60",
+        "x-rate-limit-account-state": "1:5:0",
+        "x-rate-limit-ip": "8:10:60,15:60:120,60:300:1800",
+        "x-rate-limit-ip-state": state,
+      }
+    : {
+        "x-rate-limit-rules": "Ip",
+        "x-rate-limit-ip": "5:10:60,15:60:300,30:300:1800",
+        "x-rate-limit-ip-state": state,
+      };
+  if (!tooComplex.includes(sender)) return Response.json({}, { headers });
   return Response.json(
-    {},
+    { error: { code: 2, message: TOO_COMPLEX } },
     {
-      headers: signedIn.includes(sender)
-        ? {
-            "x-rate-limit-rules": "Account,Ip",
-            "x-rate-limit-account": "3:5:60",
-            "x-rate-limit-account-state": "1:5:0",
-            "x-rate-limit-ip": "8:10:60,15:60:120,60:300:1800",
-            "x-rate-limit-ip-state": state,
-          }
-        : {
-            "x-rate-limit-rules": "Ip",
-            "x-rate-limit-ip": "5:10:60,15:60:300,30:300:1800",
-            "x-rate-limit-ip-state": state,
-          },
+      status: refusal.status,
+      ...(refusal.hasLimits && { headers }),
     },
   );
 }
@@ -106,6 +114,8 @@ beforeEach(async () => {
   [sent, unsent, counted] = [[], [], []];
   signedIn = ["browser", "browser-appraiser"];
   needsSignIn = false;
+  tooComplex = [];
+  refusal = { status: 400, hasLimits: true };
   fails = false;
   site = "www.pathofexile.com";
   newTradeSite = false;
@@ -259,6 +269,107 @@ describe("a search that the trade site answers only with a sign-in", () => {
     // Main never got the refusal as a change, so it sends the page none now
     expect(Host.browserLink.value.isSignedIn).toBe(true);
   });
+});
+
+describe("a search that the trade site refuses as too complex without a sign-in", () => {
+  const ask = async (sender?: Route.TradeSender) => {
+    const answer = route.sendTradeRequest("SEARCH", "search/A", {}, sender);
+    await vi.advanceTimersByTimeAsync(20_000);
+    return await answer;
+  };
+  const errorOf = async (answer: Response) =>
+    ((await answer.json()) as { error?: { message: string } }).error?.message;
+
+  beforeEach(() => {
+    tooComplex = ["main", "appraiser"];
+  });
+
+  // No answer of the site to such a search is saved, so its status and headers are not known
+  it.each([
+    { status: 400, hasLimits: true },
+    { status: 400, hasLimits: false },
+    { status: 200, hasLimits: true },
+    { status: 200, hasLimits: false },
+  ])(
+    "goes through the browser after the refusal, and the next ones at once: %j",
+    async (answer) => {
+      refusal = answer;
+      expect(await errorOf(await ask())).toBeUndefined();
+      expect(senders()).toEqual(["main", "browser"]);
+      expect(await errorOf(await ask())).toBeUndefined();
+      expect(senders()).toEqual(["main", "browser", "browser"]);
+    },
+  );
+
+  it("goes through the browser under the appraiser's name when no click started it", async () => {
+    expect((await ask("appraiser")).status).toBe(200);
+    expect(senders()).toEqual(["appraiser", "browser-appraiser"]);
+  });
+
+  it("counts for the limits of both", async () => {
+    await ask();
+    expect(inFiveMinutes(route.tradeLimits("SEARCH"))).toEqual([2, 60]);
+    expect(inFiveMinutes(common.RATE_LIMIT_RULES.SEARCH)).toEqual([2, 30]);
+  });
+
+  it.each([
+    ["without a browser", () => (Host.browserLink.value = NO_LINK)],
+    [
+      "when the app is signed in itself",
+      () => (signedIn = ["main", "browser"]),
+    ],
+    [
+      "for a trade site that has another sign-in",
+      () => (site = "pathofexile.tw"),
+    ],
+  ])("goes out once %s, and the caller gets the error", async (_, change) => {
+    change();
+    expect(await errorOf(await ask())).toBe(TOO_COMPLEX);
+    expect(senders()).toEqual(["main"]);
+  });
+
+  it.each([true, false])(
+    "sends the next one through a browser that connects later (refused with limits: %s)",
+    async (hasLimits) => {
+      refusal.hasLimits = hasLimits;
+      Host.browserLink.value = NO_LINK;
+      await ask();
+      Host.browserLink.value = CONNECTED;
+      expect(await errorOf(await ask())).toBeUndefined();
+      expect(senders()).toEqual(["main", "browser"]);
+    },
+  );
+
+  it("gives the caller the app's own answer when the browser closed just before", async () => {
+    unsent = ["browser"];
+    expect(await errorOf(await ask())).toBe(TOO_COMPLEX);
+    expect(senders()).toEqual(["main", "browser"]);
+    expect(counted).toHaveLength(1);
+  });
+
+  it("goes out once from each when the browser is not signed in, and then once in a minute", async () => {
+    signedIn = [];
+    tooComplex.push("browser");
+    expect(await errorOf(await ask())).toBe(TOO_COMPLEX);
+    expect(senders()).toEqual(["main", "browser"]);
+    Host.browserLink.value = { ...CONNECTED, isSignedIn: false };
+    expect(await errorOf(await ask())).toBe(TOO_COMPLEX);
+    expect(senders()).toEqual(["main", "browser", "main"]);
+  });
+});
+
+it.each([
+  ["another error", { error: { code: 2, message: "Invalid query" } }],
+  ["a web page", "<html></html>"],
+])("sends the app's own search once that %s answers", async (_, body) => {
+  vi.mocked(Host.proxy).mockImplementation(async (url, _init, sender) => {
+    sent.push([url, sender]);
+    return typeof body === "string"
+      ? new Response(body, { status: 503 })
+      : Response.json(body, { status: 400 });
+  });
+  await search();
+  expect(senders()).toEqual(["main"]);
 });
 
 describe("a league that the extension does not request", () => {

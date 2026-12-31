@@ -15,6 +15,8 @@ export class TradeResponseError extends Error {
 
 /** What the site answers with its own text "Unauthorized", which does not say what to do. */
 const SIGN_IN_NEEDED = 401;
+/** How the site's error starts for a search with more filters than it allows, which are fewer without a sign-in. */
+export const TOO_COMPLEX = "Query is too complex.";
 
 function notData(status: number, options?: ErrorOptions) {
   return new TradeResponseError(
@@ -89,4 +91,22 @@ export async function readTradeData<T>(
   }
   if (!response.ok) throw requestFailed(response.status);
   return data;
+}
+
+/** Returns whether an error is the trade site's refusal of a request that it can answer with a sign-in. */
+export function needsSignIn(error: unknown): boolean {
+  return (
+    error instanceof TradeResponseError &&
+    (error.status === SIGN_IN_NEEDED || error.message.startsWith(TOO_COMPLEX))
+  );
+}
+
+/** Returns whether a response is such a refusal. The caller can still read it. */
+export async function isSignInRefusal(response: Response): Promise<boolean> {
+  try {
+    await readTradeData(response.clone());
+    return false;
+  } catch (error) {
+    return needsSignIn(error);
+  }
 }

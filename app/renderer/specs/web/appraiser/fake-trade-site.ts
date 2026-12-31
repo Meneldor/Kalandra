@@ -61,6 +61,24 @@ interface Answer {
   headers?: Record<string, string>;
 }
 
+/** What the site answers to a request that needs a sign-in. */
+const UNAUTHORIZED: Answer = {
+  status: 401,
+  body: '{"error":{"code":8,"message":"Unauthorized"}}',
+};
+
+/** What it answers to a search of an account without one, as reported on 2026-12-30. The status is a guess. */
+export const TOO_COMPLEX: Answer = {
+  status: 400,
+  body: JSON.stringify({
+    error: {
+      code: 2,
+      message:
+        "Query is too complex. Please reduce the amount of filters used. Logging in will increase this limit.",
+    },
+  }),
+};
+
 /** Returns true for the reader's search of the account's listings, and false for a search of an item. */
 function isAccountSearch(body: unknown): boolean {
   return JSON.stringify(body).includes('"account":');
@@ -125,6 +143,8 @@ export class FakeTradeSite {
   failure: Answer | null = null;
   /** The senders with a sign-in when the site answers no other one, or null when it answers all. */
   signedIn: RequestSender[] | null = null;
+  /** What the others get. */
+  refusal = UNAUTHORIZED;
   /** What the server's switch file holds, or null while the server cannot be reached. */
   switchFile: { status: number; body: string } | null = {
     status: 200,
@@ -148,8 +168,7 @@ export class FakeTradeSite {
     }
     this.senders.push(sender);
     if (this.signedIn && !this.signedIn.includes(sender ?? "main")) {
-      const error = { code: 8, message: "Unauthorized" };
-      return this.answer({ status: 401, body: JSON.stringify({ error }) });
+      return this.answer(this.refusal);
     }
     if (hostAndPath.startsWith(SEARCH)) {
       this.searches.push({

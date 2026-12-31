@@ -1,6 +1,8 @@
 import { shallowReactive } from "vue";
 import { noteQueueError } from "./queue-block";
+import { Host } from "@/web/background/IPC";
 import { logToMain } from "@/web/background/log-to-main";
+import { needsSignIn } from "@/web/price-check/trade/trade-response";
 import { tradeLimits } from "@/web/price-check/trade/trade-route";
 import { readAccount } from "./account-read";
 import { createListingStore } from "./listing-store";
@@ -59,6 +61,8 @@ export function createStashReader(sources: ReaderSources) {
   let running = false;
   let loggedError: string | null = null;
   let quickChecks = 0;
+  /** Whether the last check failed without a sign-in and without a browser that can have one. */
+  let waitsForBrowser = false;
 
   const intervalMs = (settings: ReaderSettings) =>
     clampInterval(settings.intervalMinutes) * 60_000;
@@ -138,6 +142,7 @@ export function createStashReader(sources: ReaderSources) {
     state.status = "error";
     state.error = message;
     state.lastCheckAt = Date.now();
+    waitsForBrowser = needsSignIn(error) && !Host.browserLink.value.isConnected;
     console.warn("[appraiser] The stash tab check failed:", error);
     if (message !== loggedError) {
       loggedError = message;
@@ -164,6 +169,7 @@ export function createStashReader(sources: ReaderSources) {
 
     const id = ++runId;
     running = true;
+    waitsForBrowser = false;
     state.status = "checking";
     state.error = null;
     const before = places();
@@ -201,6 +207,7 @@ export function createStashReader(sources: ReaderSources) {
   function stop() {
     runId++;
     running = false;
+    waitsForBrowser = false;
     quickChecks = 0;
     clearTimeout(timer);
     forget();
@@ -250,6 +257,11 @@ export function createStashReader(sources: ReaderSources) {
     schedule(Math.min(due, state.nextCheckAt ?? due) - Date.now());
   }
 
+  /** Checks again when a browser connected after a check that needs its sign-in, as at each start with the extension. */
+  function browserConnected() {
+    if (waitsForBrowser) schedule(0);
+  }
+
   /** Checks at once, unless a check runs; the budget and the pauses still apply. */
   function checkNow(): Promise<void> {
     return check();
@@ -266,6 +278,7 @@ export function createStashReader(sources: ReaderSources) {
     refresh,
     enterHideout,
     tabOpened,
+    browserConnected,
     checkNow,
     readAll,
     stop,
