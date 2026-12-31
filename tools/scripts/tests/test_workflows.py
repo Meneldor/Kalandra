@@ -40,7 +40,7 @@ BUILT = {
         f"{DIST}/builder-debug.yml",
         f"{DIST}/latest-linux.yml",
     ),
-    "extension-zip": ("extension/Kalandra-Extension.zip",),
+    "extension-zip": ("extension/Kalandra-Extension-Firefox.zip", "extension/Kalandra-Extension.zip"),
     "package-macos": (
         f"{DIST}/Kalandra-1.2.3-universal.dmg",
         f"{DIST}/Kalandra-1.2.3-universal.dmg.blockmap",
@@ -52,6 +52,7 @@ BUILT = {
 BUILD_FILES = {
     "Kalandra-1.2.3.AppImage": f"{DIST}/Kalandra-1.2.3.AppImage",
     "Kalandra-1.2.3.exe": f"{DIST}/Kalandra 1.2.3.exe",
+    "Kalandra-Extension-Firefox.zip": "extension/Kalandra-Extension-Firefox.zip",
     "Kalandra-Extension.zip": "extension/Kalandra-Extension.zip",
     "Kalandra-Setup-1.2.3.exe": f"{DIST}/Kalandra Setup 1.2.3.exe",
     "Kalandra-Setup-1.2.3.exe.blockmap": f"{DIST}/Kalandra Setup 1.2.3.exe.blockmap",

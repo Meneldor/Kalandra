@@ -75,24 +75,18 @@ jobs:
       working-directory: ./extension
     - run: zip -r -X ../Kalandra-Extension.zip .
       working-directory: ./extension/dist
-    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: extension-zip
-        path: ./extension/Kalandra-Extension.zip
-        if-no-files-found: error
-        retention-days: 1
-        compression-level: 0
-    # Firefox installs only what Mozilla signed, so this zip is for its store and not for the release
     - run: npm run build:firefox
       working-directory: ./extension
     - run: zip -r -X ../Kalandra-Extension-Firefox.zip .
       working-directory: ./extension/dist-firefox
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: extension-firefox-zip
-        path: ./extension/Kalandra-Extension-Firefox.zip
+        name: extension-zip
+        path: |
+          ./extension/Kalandra-Extension.zip
+          ./extension/Kalandra-Extension-Firefox.zip
         if-no-files-found: error
-        retention-days: 30
+        retention-days: 1
         compression-level: 0
 
   package:
@@ -161,7 +155,7 @@ jobs:
         name: extension-zip
         path: ./release/extension
     # electron-builder writes the Windows files with spaces in their names, but latest.yml, which the updater reads,
-    # names them with dashes. The website links the zip of the latest release by its name, so that has no version.
+    # names them with dashes. The website links a zip of the latest release by its name, so both have no version.
     - name: Give the files their names in the release
       working-directory: ./release
       run: |
@@ -174,6 +168,7 @@ jobs:
         mv "linux/Kalandra-$version.AppImage" "files/Kalandra-$version.AppImage"
         mv linux/latest-linux.yml files/latest-linux.yml
         mv extension/Kalandra-Extension.zip files/Kalandra-Extension.zip
+        mv extension/Kalandra-Extension-Firefox.zip files/Kalandra-Extension-Firefox.zip
     - name: Upload into the draft release of this version
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

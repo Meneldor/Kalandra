@@ -10,8 +10,13 @@ name with its number, such as `Name#1234`, on the account page.
 
 ## Get the extension
 
-The trade site answers only to an extension in your browser, so you need Kalandra's. It works in Chrome, Edge and similar
-browsers on a computer, and it is in no store.
+The trade site answers only to an extension in your browser, so you need Kalandra's. It works on a computer, in Chrome, Edge and
+similar browsers and in Firefox 140 or newer.
+
+Download it only from this page, from the website or from the
+[releases page on GitHub](https://github.com/davidcristian/Kalandra/releases). A copy from any other site can contain malware.
+
+### Chrome and Edge
 
 1. Download [Kalandra-Extension.zip](https://github.com/davidcristian/Kalandra/releases/latest/download/Kalandra-Extension.zip).
 2. Unpack it into a folder that you keep.
@@ -19,8 +24,16 @@ browsers on a computer, and it is in no store.
 4. Click **Load unpacked** and choose the folder.
 5. Open **Stash** on the website.
 
-Download it only from this page, from the website or from the
-[releases page on GitHub](https://github.com/davidcristian/Kalandra/releases). A copy from any other site can contain malware.
+### Firefox
+
+1. Download [Kalandra-Extension-Firefox.zip](https://github.com/davidcristian/Kalandra/releases/latest/download/Kalandra-Extension-Firefox.zip).
+2. Unpack it into a folder that you keep.
+3. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**.
+4. Choose the file `manifest.json` in the folder.
+5. Open **Stash** on the website.
+
+**Firefox removes the extension when you close it**, so repeat steps 3 and 4 after each start. It keeps only an extension that Mozilla
+signed, and Kalandra's is not signed yet.
 
 ## Price your items
 
@@ -45,6 +58,7 @@ searches through it: your price checks, the items that you click, and the [whole
 [gems](/expedition-prices#search-every-gem-at-once) that it prices without a click. The trade site then allows more searches, longer ones, and your
 private leagues.
 
+- In Firefox, this needs a newer version of the overlay than 1.0.0.
 - The settings page **Price check** shows whether the browser is connected and signed in, under **Use my browser's sign-in to the
   trade site**. Untick it to turn this off.
 - The trade site counts these searches for your account, also those without a click.
@@ -65,7 +79,7 @@ and without it no extension can read them. You can check that in its
 ## Update it
 
 The extension does not update itself. After a new version of the game, download the zip again, unpack it into the same folder,
-replace the files, and click the round arrow on its card on the extensions page.
+and replace the files. In Chrome and Edge, then click the round arrow on its card on the extensions page. In Firefox, load it again.
 
 ## What it can do
 

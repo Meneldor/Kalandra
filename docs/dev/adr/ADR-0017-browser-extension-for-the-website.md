@@ -17,8 +17,8 @@ website give an item the same price, and a fix changes both. Its code is public 
 read what it does. The built files are not minified for the same reason.
 
 **2. It is in the stores of Firefox and Chrome.** A store updates it by itself, and Firefox keeps only an extension that Mozilla signed.
-The maintainer decided it on 2026-12-31. The Build workflow still puts `Kalandra-Extension.zip` into each release, for a player who loads
-the unpacked folder in developer mode.
+The maintainer decided it on 2026-12-31. The Build workflow still puts a zip for each of the two browsers into each release, for a player who
+loads the unpacked folder.
 
 **3. It sends a request only after a click on the page.** A click on an item is one search at most. The listings need two steps, and each
 click sends one request: a search that finds up to 50 IDs, and once all are found, the details of 10. The maintainer decided it,

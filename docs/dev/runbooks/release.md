@@ -27,9 +27,9 @@ merged pull request into `master` is a push to `master`. A tag push never starts
   runs `npm ci` and `npm run build` in `app/main/`, then `npm run package "--" -p never`, which is
   electron-builder without an upload. It prints `latest.yml` or `latest-linux.yml` and keeps the
   packages as the workflow artifact `package-<runner>` for one day.
-- The `extension` job starts after `tests`, builds `extension/` and keeps `Kalandra-Extension.zip` as the artifact
-  `extension-zip` for one day. The name has no version, because the website links
-  `releases/latest/download/Kalandra-Extension.zip`. It keeps the build for Mozilla's store as `extension-firefox-zip` for 30 days.
+- The `extension` job starts after `tests`, builds `extension/` for Chrome and for Firefox, and keeps `Kalandra-Extension.zip` and
+  `Kalandra-Extension-Firefox.zip` as the artifact `extension-zip` for one day. The names have no version, because the website and the
+  docs link `releases/latest/download/` with them.
 - The `upload` job starts after `package` and `extension` and puts their files into the draft release. It is the only job
   of Build whose token has `contents: write`, which GitHub asks for to list drafts and to upload, and it runs no npm
   code. A new file of a release needs a line in its step `Give the files their names in the release`.
@@ -104,14 +104,14 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
 6. **Push to master.** You should see:
    - a Build run, which the bump starts because it changes `app/main/package.json`, whose `tests` jobs
      pass, whose two `package` jobs each print a `latest*.yml` with `version: X.Y.Z` in their Hash step, and
-     whose `upload` job logs `Uploaded into the draft release vX.Y.Z:` and the seven files of step 7;
+     whose `upload` job logs `Uploaded into the draft release vX.Y.Z:` and the eight files of step 7;
    - a run of the Docs workflow (`pages.yml`), because the bump changes
      `docs/.vitepress/config.js`. The site keeps its links to the newest published version.
 7. **Check the draft.** It has the three files the download page links to, with exactly these
    names: `Kalandra-Setup-X.Y.Z.exe`, `Kalandra-X.Y.Z.exe` and `Kalandra-X.Y.Z.AppImage`.
    It also has `latest.yml`, `latest-linux.yml` and `Kalandra-Setup-X.Y.Z.exe.blockmap`, which the auto updater reads,
-   and `Kalandra-Extension.zip`. The `path` in `latest.yml` is the name of the setup file.
-   Unpack the zip and [load it](../modules/extension.md#the-build) once. Install the Windows build on a test machine and
+   `Kalandra-Extension.zip` and `Kalandra-Extension-Firefox.zip`. The `path` in `latest.yml` is the name of the setup file.
+   Unpack both zips and [load each](../modules/extension.md#the-build) in its browser once. Install the Windows build on a test machine and
    run the entries of [in-game-check.md](in-game-check.md) that the release touches.
 8. **Write the release notes and publish.** GitHub creates the tag `vX.Y.Z` on the head of `master`
    when you publish, so publish before anything else is pushed to `master`. You should see:

@@ -126,7 +126,7 @@ describe("the builds", () => {
     ]);
   });
 
-  it("puts the one for Chrome into a release, and keeps the one for Firefox", () => {
+  it("puts the ones for Chrome and Firefox into the zips of a release", () => {
     const workflow = read("../.github/workflows/main.yml").replaceAll("\r", "");
     const steps = [
       ...workflow.matchAll(
