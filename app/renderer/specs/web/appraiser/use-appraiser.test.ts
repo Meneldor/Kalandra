@@ -36,7 +36,7 @@ vi.mock("@/web/client-log/client-log", async (importOriginal) => {
   log.area = shallowRef<string | null>(null);
   return {
     ...(await importOriginal<object>()),
-    useClientLog: () => ({ area: log.area }),
+    useClientLog: () => ({ area: log.area, isLive: shallowRef(true) }),
   };
 });
 

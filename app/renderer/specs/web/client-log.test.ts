@@ -1352,6 +1352,17 @@ describe("clientLog", () => {
     expect(area.value).toBe("mapwharf");
   });
 
+  it("is live only once the game wrote a line of any kind, not with the area from before", () => {
+    const { area, isLive, handleLines, handleLastArea } = createClientLog();
+    handleLastArea(
+      '2026/12/22 03:18:28 99978937 2caa05ff [DEBUG Client 18016] Generating level 65 area "MapWharf" with seed 1',
+    );
+    expect([area.value, isLive.value]).toEqual(["mapwharf", false]);
+
+    handleLines(["Compiling a shader"]);
+    expect([area.value, isLive.value]).toEqual(["mapwharf", true]);
+  });
+
   it("keeps the last area in lowercase and forgets it when the game starts again", () => {
     const { area, handleLine } = createClientLog();
     expect(area.value).toBeNull();

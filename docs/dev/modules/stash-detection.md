@@ -47,7 +47,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
   in `app/ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
   the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
-  as after a start without an area in the end of the log, it tries both. `read-exchange` goes to the check of a currency flip ([currency-flip.md](currency-flip.md)). A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
+  as without a log file, it tries both, and also while the area is only that from before main followed the log (`isLive` of `useClientLog()` is false), since the game that wrote it can be closed. `read-exchange` goes to the check of a currency flip ([currency-flip.md](currency-flip.md)). A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both and the panel of a currency flip on `close-reading`, and searches the row of a
   `reading-button`. A change of the area hides all three.
 - A click on the button of the pricing mode takes a new picture (`readOpenTab()` in `read-open-tab.ts`), since the player can have changed the
@@ -180,7 +180,7 @@ a press, late, twice, with a key held down, from other frames, for audio, and wi
 
 In `app/renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
 `screen-reading/use-screen-reader.test.ts` presses the hotkey over pictures of a panel, a stash and neither in
-each kind of area, counts the readings, and reads the notes and what main is told. In `stash-prices/`,
+each kind of area, without one and with that of a closed game, counts the readings, and reads the notes and what main is told. In `stash-prices/`,
 `stash-detector.test.ts` shows drawn tabs of each layout, a grid correction and a scaled
 display. `cell-classifier.test.ts`
 reads the corner samples of all 144 cells of the reference screenshot (`reference-cells.ts`), `grid-lines.test.ts` crops

@@ -43,7 +43,7 @@ that a saved config survives every update covers it ([config.md](config.md),
   `OVERLAY->MAIN::render-state` with `shouldShow` whenever the overlay starts or stops having something to draw, the
   layers included, saves the config when the window loses focus, and starts the background state: `usePoeninja()`,
   `useLeagues().load()` and `useClientLog()`, the shared `createClientLog()` state, whose `handleLines()` reads the
-  `MAIN->CLIENT::game-log` lines in order. A line that throws is logged with `console.error` and skipped, and the lines
+  `MAIN->CLIENT::game-log` lines in order. Its `isLive` is false until the first of them. A line that throws is logged with `console.error` and skipped, and the lines
   after it are still read. `logToMain()` sends the error of the first such line of a run, without the line, which can
   hold chat text. Each pattern of `client-log-parser.ts` starts at the start of the text, so a game line inside a chat
   message gives no event.

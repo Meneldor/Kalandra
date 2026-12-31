@@ -172,11 +172,15 @@ async function press(image: PixelImage, byController = false) {
 const areaLine = (area: string) =>
   `2026/12/22 03:12:33 99623750 2caa05ff [DEBUG Client 18016] Generating level 79 area "${area}" with seed 2001206358`;
 
-async function enter(area: string) {
+async function writeLog(line: string) {
   const { useClientLog } = await import("@/web/client-log/client-log");
-  useClientLog().handleLine(areaLine(area));
+  useClientLog().handleLine(line);
   await nextTick();
 }
+
+const enter = async (area: string) => {
+  await writeLog(areaLine(area));
+};
 
 /** What the page told main that it shows, the last time. */
 const lastShown = () => {
@@ -243,21 +247,6 @@ describe("the hotkey that reads the game window", () => {
     expect(marks.open).toBe(false);
     expect(game.readings).toBe(1);
   });
-
-  it.each([
-    ["a panel", PANEL, 5, false],
-    ["a stash", STASH, 0, true],
-  ])(
-    "finds %s when the area is not known",
-    async (_, image, rowCount, marksOpen) => {
-      const { rows, marks } = await start({ config: { readClientLog: false } });
-      await press(image);
-
-      expect(rows.value).toHaveLength(rowCount);
-      expect(marks.open).toBe(marksOpen);
-      expect(game.readings).toBe(1);
-    },
-  );
 
   it("finds a stash where the log names a map, only while stash prices are on", async () => {
     const { marks, note } = await start();
@@ -914,9 +903,109 @@ describe("the area from before the start", () => {
   ])("gives %s its own message", async (area, text) => {
     const { note } = await start();
     await receive("MAIN->CLIENT::last-area", { line: areaLine(area) });
+    await writeLog("a line of the running game");
     await press(NOTHING);
 
     expect(note.value?.text).toBe(`screen_reading.${text}`);
+  });
+});
+
+// A game that is streamed from another computer writes no log here, and one that was closed writes no more lines
+describe.each([
+  ["no log file", true, null],
+  ["no permission to read the log", false, null],
+  ["the log of a game closed in a hideout", true, "HideoutShrine"],
+  ["the log of a game closed in a map", true, "MapWharf"],
+])("with %s", (_, readClientLog, lastArea) => {
+  async function startWithoutArea(setup: Setup = {}) {
+    const started = await start({
+      ...setup,
+      config: {
+        readClientLog,
+        ritualPrices: true,
+        screenReading: screenReadingDefault(),
+        ...setup.config,
+      },
+    });
+    if (lastArea !== null) {
+      await receive("MAIN->CLIENT::last-area", { line: areaLine(lastArea) });
+    }
+    return started;
+  }
+
+  const SHOWN: Array<[string, PixelImage, object]> = [
+    ["an Expedition panel", PANEL, { rows: 5, open: false }],
+    ["a Ritual", RITUAL, { rows: 0, open: true, ritual: true }],
+    ["a stash", STASH, { rows: 0, open: true, ritual: false }],
+  ];
+
+  it.each(SHOWN)("finds %s with one key press", async (_, image, shown) => {
+    const { rows, marks, note } = await startWithoutArea();
+    await press(image);
+
+    expect({ ...marks, rows: rows.value.length }).toMatchObject(shown);
+    expect(note.value).toBeNull();
+    expect(game.readings).toBe(1);
+  });
+
+  it.each(SHOWN)("finds %s with the button", async (_, image, shown) => {
+    const { rows, marks, button } = await startWithoutArea();
+    expect(button.value).not.toBeNull();
+    game.image = image;
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "open-prices",
+      canRead: true,
+    });
+
+    expect({ ...marks, rows: rows.value.length }).toMatchObject(shown);
+    expect(button.value).toBeNull();
+  });
+
+  it.each<[string, PixelImage, Setup]>([
+    ["stash", STASH, { rewards: false, config: { ritualPrices: false } }],
+    ["Ritual", RITUAL, { rewards: false, stash: { enabled: false } }],
+  ])("finds the items with only the %s prices on", async (_, image, setup) => {
+    const { marks } = await startWithoutArea(setup);
+    await press(image);
+
+    expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+  });
+
+  it.each([
+    ["a stash", STASH],
+    ["a Ritual", RITUAL],
+  ])("copies the clicked item of %s in the pricing mode", async (_, image) => {
+    await startWithoutArea();
+    await press(image);
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "pricing-mode",
+      canRead: true,
+    });
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    usePricingMode().press("item-0-0");
+
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::copy-item",
+      payload: { id: "item-0-0", at: null },
+    });
+  });
+
+  it("names no single place in the message of a press that finds nothing", async () => {
+    const { note } = await startWithoutArea();
+    await press(NOTHING);
+
+    expect(note.value?.text).toBe("screen_reading.nothing_found");
+  });
+
+  it("shows the buttons at the place of the tab outside Windows", async () => {
+    const { marks } = await startWithoutArea({
+      userAgent: "(X11; Linux) Electron",
+    });
+    await press(NOTHING);
+
+    expect([marks.open, marks.ritual]).toEqual([true, false]);
   });
 });
 

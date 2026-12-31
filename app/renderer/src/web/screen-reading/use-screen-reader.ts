@@ -47,12 +47,12 @@ export const RESULT_MS = 8000;
 /** How long the note about blocked searches stays after the last one. */
 export const BLOCKED_MS = 10_000;
 
-/** What the player's area can show, or null when the area is not known. */
+/** What the player's area can show, or null when the area is not certain. */
 type Place = "stash" | "expedition" | null;
 
 /** Returns the app's one handler of the hotkey that reads the game window: one reading per key press, and none without one. */
 export const useScreenReader = createGlobalState(() => {
-  const { area, handleLastArea } = useClientLog();
+  const { area, isLive, handleLastArea } = useClientLog();
   const detector = useStashDetector();
   const expedition = useExpeditionPrices();
   const flip = useCurrencyFlip();
@@ -72,7 +72,7 @@ export const useScreenReader = createGlobalState(() => {
 
   function place(): Place {
     const current = knownArea();
-    if (current === null) return null;
+    if (current === null || !isLive.value) return null;
     return isTownOrHideout(current) ? "stash" : "expedition";
   }
 

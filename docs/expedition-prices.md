@@ -91,7 +91,7 @@ while the setting is on.
 - It never presses a key and never clicks for this.
 - Holding the hotkey counts as one press, and so does a second press within a second.
 - In towns and hideouts the hotkey is for the [stash prices](/stash-prices#price-an-item). Kalandra knows the area from
-  the game's log file. Elsewhere it looks for the panel first and then for your stash tab.
+  the game's log file. Elsewhere, and while it does not know the area, it looks for the panel first and then for your stash tab.
 
 Windows can draw a yellow border around the game for a moment while Kalandra takes the picture.
 
