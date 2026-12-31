@@ -36,7 +36,8 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   With no threshold, no item is trash.
 - `thresholdInDivine(threshold, unitPrice)` converts the trash threshold (`amount` and `currency`: `chaos`,
   `exalted` or `div`) to Divine Orbs with the price file's price of a Chaos Orb or an Exalted Orb, and returns null
-  when the file has no positive price for it. `clampThresholdAmount()` keeps an amount at 0 or more, 1 for a value
+  when the file has no positive price for it. It starts at the lowest value that is written as the threshold, 0.95 for 1 Chaos Orb, so
+  that no item that shows the threshold is trash. `clampThresholdAmount()` keeps an amount at 0 or more, 1 for a value
   that is not a number.
 - `highlightView(input)` returns what to draw: while the tab is open, each mark on its item's cells (`itemRect()`,
   `grid.left + x * grid.cell` and so on) and the progress bar, right of the chat icon and under a folder tab's grid; and the grid's cells
