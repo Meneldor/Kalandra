@@ -218,7 +218,7 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 
 ## 8. Stash prices
 
-- **Setting:** **Account name** on the Price check page, **Enable price overlay** and **Enable stash prices** on their pages, and **Allow reading of
+- **Setting:** **Account name** on the Price check page, **Enable Appraiser Overlay** and **Enable stash prices** on their pages, and **Allow reading of
   Client.txt file** on the General page. On the Appraiser Overlay page, a key in **Show / hide prices**. Save. A stash tab holds items
   without a price ([stash-prices.md](../../stash-prices.md)).
 - **The appraiser:** with **Use alternative Stash / Expedition price checking** off, the items of the public tab have marks on the hotkey without a click, and the
@@ -233,14 +233,14 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 
 ## 9. Expedition prices
 
-- **Setting:** **Enable price overlay**, and **Enable Expedition prices (Windows)** on the Expedition prices page. Save.
+- **Setting:** **Enable Appraiser Overlay**, and **Enable Expedition prices (Windows)** on the Expedition prices page. Save.
 - **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
 - **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines. As administrator,
   `warn [GameCapture] Kalandra runs as administrator` comes at the start.
 
 ## 10. Currency flip
 
-- **Setting:** **Enable price overlay**, and a key in **Currency flip** (F7) on the Appraiser Overlay page. Save.
+- **Setting:** **Enable Appraiser Overlay**, and a key in **Currency flip** (F7) on the Appraiser Overlay page. Save.
 - **Press and see:** the steps of [host task 025](../host/tasks/025-currency-flip.md#steps), at the open Currency Exchange.
 - **Logs:** those of [section 9](#9-expedition-prices).
 

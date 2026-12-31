@@ -50,7 +50,7 @@ it("is off, and says what it leaves out and does not agree to", async () => {
   Host.account.value = { status: "signed-in", account: null };
   const { html, setting } = await render();
   expect(html).toContain(
-    "Cache the price overlay&#39;s estimated values for my items",
+    "Cache the Appraiser Overlay&#39;s estimated values for my items",
   );
   expect(html).toContain(
     "This intentionally does not apply to the price check hotkeys from the Hotkeys page. Turning this on does not agree to sharing price checks.",

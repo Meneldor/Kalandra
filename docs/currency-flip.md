@@ -10,10 +10,10 @@ It works on Windows. It only reads the screen, once for each press of the hotkey
 ## Turn it on
 
 Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Appraiser Overlay** page click **Allow**, so
-Kalandra can read the game's log file (`Client.txt`), and check **Enable price overlay**. The hotkey is **Currency flip** on that page,
+Kalandra can read the game's log file (`Client.txt`), and check **Enable Appraiser Overlay**. The hotkey is **Currency flip** on that page,
 `F7` by default. If one of your hotkeys was `F7` before you updated Kalandra, it is not set: click its field and press another key.
 
-The first time, **Enable price overlay** also turns on the stash, Expedition and Ritual prices. Uncheck the ones you do not want on their own pages.
+The first time, **Enable Appraiser Overlay** also turns on the stash, Expedition and Ritual prices. Uncheck the ones you do not want on their own pages.
 
 ## Check an item
 

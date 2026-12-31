@@ -70,7 +70,7 @@ Details: [Ritual prices](/ritual-prices).
 ## Currency flip
 
 Works out whether you gain by buying an item with one currency on the Currency Exchange and selling it for another. Press a hotkey at the
-open exchange for the purchase, and again for the sale. It works on Windows while **Enable price overlay** is on in Settings, Appraiser Overlay.
+open exchange for the purchase, and again for the sale. It works on Windows while **Enable Appraiser Overlay** is on in Settings, Appraiser Overlay.
 
 Details: [Currency flip](/currency-flip).
 
@@ -89,7 +89,7 @@ Details: [Stash search](/stash-search).
 ## Stash prices
 
 Prices the items of your stash that you click. Open a tab, press a hotkey and click **Pricing Mode** to see the prices over
-the items, with the cheap ones shown as trash. It can also [price a whole tab](/stash-prices#price-a-whole-tab) in the background. It is off until you turn on the price overlay in Settings.
+the items, with the cheap ones shown as trash. It can also [price a whole tab](/stash-prices#price-a-whole-tab) in the background. It is off until you turn on the Appraiser Overlay in Settings.
 
 Details: [Stash prices](/stash-prices).
 

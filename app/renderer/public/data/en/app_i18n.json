@@ -21,7 +21,7 @@
     "open_website": "Open website"
   },
   "saved_prices": {
-    "use": "Cache the price overlay's estimated values for my items",
+    "use": "Cache the Appraiser Overlay's estimated values for my items",
     "note": "This intentionally does not apply to the price check hotkeys from the Hotkeys page. Turning this on does not agree to sharing price checks.",
     "hours": "Cache for this many hours"
   },
@@ -510,7 +510,7 @@
     "estimated_value": "Estimated value",
     "suggested_price": "Show estimated value (experimental)",
     "suggested_price_note": "Also searches normal, magic and rare items automatically.",
-    "suggested_price_overlay": "Required for the price overlay.",
+    "suggested_price_overlay": "Required for the Appraiser Overlay.",
     "estimate_warning": "The estimated value is experimental and should not be fully trusted. If the wrong modifiers are selected or the value looks wrong, open a GitHub issue with the item text.",
     "report_estimate": "Open an issue",
     "show_seller": "Show seller",
@@ -631,13 +631,13 @@
   },
   "price_overlay": {
     "name": "Appraiser Overlay",
-    "enabled": "Enable price overlay",
-    "needs_switch": "Turn on \"Enable price overlay\" on the Appraiser Overlay page.",
+    "enabled": "Enable Appraiser Overlay",
+    "needs_switch": "Turn on \"Enable Appraiser Overlay\" on the Appraiser Overlay page.",
     "alternative": "Use alternative Stash / Expedition price checking",
     "alternative_note": "Prices only the stash items you click, after you click Pricing Mode, instead of the whole tab at once. In Expedition, only gems without a known price need a click. Keep the mouse still for a moment when you click an item.",
     "keep_still": "Keep the mouse still for a moment when you click an item.",
     "open_price_check": "Open Price check",
-    "estimate_needed": "Turn on the estimated value, which the price overlay uses to price items.",
+    "estimate_needed": "Turn on the estimated value, which the Appraiser Overlay uses to price items.",
     "estimate_turn_on": "Turn on",
     "log_needed": "Allow reading of Client.txt, so Kalandra knows when you enter your hideout.",
     "log_needed_xp": "Allow reading of Client.txt, so Kalandra can track your XP.",

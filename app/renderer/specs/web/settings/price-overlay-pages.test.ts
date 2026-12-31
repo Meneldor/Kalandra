@@ -154,7 +154,7 @@ describe("the game log that the price overlay needs", () => {
       opened,
       box: present(box),
       isLocked:
-        /<button[^>]* disabled[^>]*>(?:(?!<\/button>)[^])*Enable price overlay/.test(
+        /<button[^>]* disabled[^>]*>(?:(?!<\/button>)[^])*Enable Appraiser Overlay/.test(
           html,
         ),
     };
@@ -167,7 +167,7 @@ describe("the game log that the price overlay needs", () => {
   it("locks the switch until the button of the box allows it", async () => {
     const { html, box, isLocked } = await page(false, false);
     expect(html).toMatch(
-      /Select your league[\s\S]*Allow reading of Client.txt[\s\S]*Enable price overlay/,
+      /Select your league[\s\S]*Allow reading of Client.txt[\s\S]*Enable Appraiser Overlay/,
     );
     expect(isLocked).toBe(true);
 
@@ -247,7 +247,7 @@ describe("the switch of the price overlay", () => {
       ComponentPublicInstance & { priceOverlay: boolean }
     >(PriceOverlay, "priceOverlay");
     expect(html).toMatch(
-      /Select your league[\s\S]*Enable price overlay[\s\S]*Show \/ hide prices/,
+      /Select your league[\s\S]*Enable Appraiser Overlay[\s\S]*Show \/ hide prices/,
     );
 
     model.priceOverlay = false;
@@ -261,7 +261,7 @@ describe("the switch of the price overlay", () => {
   ])(
     "is needed for the switch of the %s page, which says so",
     async (_, page, label) => {
-      const needed = "Turn on &quot;Enable price overlay&quot;";
+      const needed = "Turn on &quot;Enable Appraiser Overlay&quot;";
       const pageWith = async (priceOverlay: boolean) => {
         setupTests({
           priceOverlay,
@@ -364,7 +364,7 @@ it.each([
     "Estimated value",
     EstimatedValue,
     "suggestedPrice",
-    "Required for the price",
+    "Required for the Appraiser",
   ],
   ["Appraiser Overlay", PriceOverlay, "showButton", "Show / hide prices"],
 ])(
@@ -398,7 +398,7 @@ describe("the Estimated value page", () => {
       "suggestedPrice",
       { enabled: true },
     );
-    expect(html).toContain("Required for the price overlay.");
+    expect(html).toContain("Required for the Appraiser Overlay.");
 
     model.suggestedPrice = false;
     expect(AppConfig()).toMatchObject({

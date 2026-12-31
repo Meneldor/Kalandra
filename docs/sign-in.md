@@ -12,7 +12,7 @@ your computer. **Sign out** ends it, and so does **Disconnect** on the account p
 
 ## Cache your prices
 
-With **Cache the price overlay's estimated values for my items** on, Kalandra saves each value that it finds without a click in your account on
+With **Cache the Appraiser Overlay's estimated values for my items** on, Kalandra saves each value that it finds without a click in your account on
 its website, and asks for it before it searches again. After a restart, the prices of [your tab](/stash-prices#price-a-whole-tab) are there at
 once. It is off by default.
 

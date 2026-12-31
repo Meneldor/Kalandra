@@ -26,6 +26,29 @@ describe("the page of the price overlay", () => {
     },
   );
 
+  it.each(["en", ...TRANSLATIONS])(
+    "has its name in the label of its switch, which the text about the switch repeats, in %s",
+    (lang) => {
+      const messages = readMessages(lang);
+      const label = messages.get("price_overlay.enabled");
+      if (label === undefined) return;
+      expect(label).toContain(messages.get("price_overlay.name"));
+      expect(messages.get("price_overlay.needs_switch")).toContain(
+        `"${label}"`,
+      );
+    },
+  );
+
+  it.each(["en", ...TRANSLATIONS])(
+    "has no text with its old name in %s",
+    (lang) => {
+      const old = [...readMessages(lang)].filter(([, text]) =>
+        /price[ -]overlay|preis-?overlay/i.test(text),
+      );
+      expect(old).toEqual([]);
+    },
+  );
+
   it("has both texts that name it in English", () => {
     const english = readMessages("en");
     expect(POINTERS.filter((key) => !english.has(key))).toEqual([]);

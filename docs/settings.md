@@ -96,7 +96,7 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Color theme** | Slate | The colors of the overlay's windows and text. Choose from **Slate** (default blue-gray), **Graphite** (neutral charcoal), **Ember** (warm dark bronze), **Midnight** (deep navy), **Moss** (muted dark green), **Garnet** (dark wine), **Dusk** (soft low-glare charcoal) and **Obsidian** (high-contrast dark ink). Every theme except **Slate** has brighter gray text. The new font and colors show when you pick them, and **Cancel** switches them back. |
 | **PoE window title** (Kalandra restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
 | **PoE log file** | Empty | The path of the game's log file, `Client.txt`. When empty, Kalandra looks in the default install folders, and on Windows and Linux in the Steam library folders. |
-| **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [price overlay](#appraiser-overlay), the [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker, removes it from the menu and turns the price overlay off. A warning under it says when Kalandra found no file. If you play through a streaming service, the file is not on your computer: leave this on anyway, since the price overlay also works without the file. |
+| **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [Appraiser Overlay](#appraiser-overlay), the [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker, removes it from the menu and turns the Appraiser Overlay off. A warning under it says when Kalandra found no file. If you play through a streaming service, the file is not on your computer: leave this on anyway, since the Appraiser Overlay also works without the file. |
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
 | **Show a notification when the Overlay detects a PoE window** | On | Shows "Is ready and running in background" for a few seconds when Kalandra finds the game window. When Kalandra started without your saved settings, the notification also says why and shows for 20 seconds, even with this setting off. With this setting on, it also says when Kalandra's changed terms or privacy policy pause the price cache. |
@@ -128,21 +128,21 @@ game wrote last. To use another one, enter its path. Without a file, the XP trac
 This page sets the league, your account name, how stat filters are filled, how prices are shown, the built-in
 browser and the timing of price checks. [Price check](/price-check#settings) documents this page.
 
-- **Estimated value** turns the [estimated value](/suggested-price) on or off. Turning it off turns the price overlay off too.
+- **Estimated value** turns the [estimated value](/suggested-price) on or off. Turning it off turns the Appraiser Overlay off too.
 
 ## Appraiser Overlay
 
 The settings that the stash, Expedition and Ritual prices share. **Open Price check** opens the page where you select your
-league. Under it, **Allow** turns on **Allow reading of Client.txt file**, which the price overlay
+league. Under it, **Allow** turns on **Allow reading of Client.txt file**, which the Appraiser Overlay
 needs to know your area. When Kalandra finds no `Client.txt`, or the game wrote nothing to it for an hour before Kalandra read it,
 as with one that an old install left, the box says so. When the [estimated value](/suggested-price) is off, another box has **Turn on**,
-since the price overlay needs it too.
+since the Appraiser Overlay needs it too.
 
 | Label | Default | What it changes |
 | --- | --- | --- |
 | **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#price-an-item), the [Expedition prices](/expedition-prices) and the [Ritual prices](/ritual-prices). |
-| **Currency flip** | `F7` | Reads the open Currency Exchange for a [currency flip](/currency-flip) while **Enable price overlay** is on. |
-| **Enable price overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. It needs **Allow reading of Client.txt file** and the estimated value. While it is off, their switches do nothing. |
+| **Currency flip** | `F7` | Reads the open Currency Exchange for a [currency flip](/currency-flip) while **Enable Appraiser Overlay** is on. |
+| **Enable Appraiser Overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. It needs **Allow reading of Client.txt file** and the estimated value. While it is off, their switches do nothing. |
 | **Show button above the XP bar** | On, **Left** | Does the same as the hotkey with a click. **Left** and **Right** choose the side of the Ritual tribute it is on. |
 | **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. While it is off, [a whole tab](/stash-prices#price-a-whole-tab) and [every gem](/expedition-prices#search-every-gem-at-once) get their prices without a click. It is checked and gray while Kalandra's server does not allow that. |
 

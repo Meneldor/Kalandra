@@ -2,7 +2,7 @@
 
 **Purpose.** The appraiser searches prices in the background, without a click on each item: those of every item of one public premium stash tab of the
 user's account, and those of every gem of an Expedition panel that the hotkey read. The [marks over the stash](renderer-stash-prices.md) take the
-prices of the tab while it is open. The checkbox **Use alternative Stash / Expedition price checking** turns it off. It is on by default, and only runs while the price overlay is on and the
+prices of the tab while it is open. The checkbox **Use alternative Stash / Expedition price checking** turns it off. It is on by default, and only runs while the Appraiser Overlay is on and the
 server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 
 ## Public contract

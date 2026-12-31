@@ -38,6 +38,6 @@ Step 3 is `price-check/LeagueAndAccount.vue`, which the Price check page shows t
   one through the browser if one is connected. `askBrowserAgain()` ends the minute in which the app leaves out a browser without a
   sign-in, since the user has just signed in there. A `401` uses up to three requests.
 - **The tab waits for Start.** The appraiser is on by default, so **Turn on** in step 4 turns it off with `holdTab()` before it turns
-  the price overlay on. Otherwise it would search before the user named a tab.
+  the Appraiser Overlay on. Otherwise it would search before the user named a tab.
 
 **Tests.** `npx vitest run specs/web/setup` in `app/renderer/`, and `settings-window.test.ts` in `app/main/`.

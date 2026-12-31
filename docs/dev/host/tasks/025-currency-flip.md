@@ -16,7 +16,7 @@ screenshot of each pair or ratio that was read wrong or not at all.
 
 ## Steps
 
-1. **Off.** With **Enable price overlay** off, press F7 over the exchange: nothing shows, and there is no `[GameCapture]` line.
+1. **Off.** With **Enable Appraiser Overlay** off, press F7 over the exchange: nothing shows, and there is no `[GameCapture]` line.
 2. **The purchase.** Turn it on. Set **I Want** to a cheap orb and **I Have** to Chaos Orb, and press F7. Pass: the panel is right of the
    exchange and covers none of it, the ratio after **Buy** is the market ratio of the game, digit by digit, and the panel asks for the sale.
 3. **The sale.** Set **I Want** to Divine Orb and **I Have** to the same orb, and press F7. Pass: the ratio after **Sell** is right.

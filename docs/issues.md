@@ -60,7 +60,7 @@ Turn off **Restore clipboard** on the **Hotkeys** settings page. When it is on, 
 the previous clipboard text back after each price check, unless that text was item text. If that text is a whisper
 copied from the trade site, a trade tool that watches the clipboard for whispers sends it again.
 
-## Price overlay
+## Appraiser Overlay
 
 ### The stash, Ritual or Expedition prices cannot read the screen
 

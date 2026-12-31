@@ -12,8 +12,8 @@ draws a box around each. On Linux and macOS it takes no picture: you click any i
 1. Press the overlay key (`Shift + Space` by default) and click the cog icon. On the **Price check** page, select your
    league.
 2. On the **Appraiser Overlay** page, click **Allow**, so Kalandra can read the game's log file (`Client.txt`) and knows whether you are
-   near a stash. Then check **Enable price overlay**, see that **Enable stash prices** is checked on the
-   **Stash prices** page, and click **Save** if it shows. The price overlay needs the
+   near a stash. Then check **Enable Appraiser Overlay**, see that **Enable stash prices** is checked on the
+   **Stash prices** page, and click **Save** if it shows. The Appraiser Overlay needs the
    [estimated value](/suggested-price), which is on by default.
 
 ## Price an item

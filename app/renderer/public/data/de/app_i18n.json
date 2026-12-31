@@ -21,7 +21,7 @@
     "open_website": "Website öffnen"
   },
   "saved_prices": {
-    "use": "Geschätzte Werte des Preis-Overlays für meine Gegenstände zwischenspeichern",
+    "use": "Geschätzte Werte des Appraiser-Overlays für meine Gegenstände zwischenspeichern",
     "note": "Das gilt absichtlich nicht für die Tasten der Preisprüfung auf der Seite Tastenkombinationen. Wenn du das einschaltest, stimmst du nicht zu, Preisprüfungen zu teilen.",
     "hours": "So viele Stunden zwischenspeichern"
   },
@@ -480,7 +480,7 @@
     "estimated_value": "Geschätzter Wert",
     "suggested_price": "Geschätzten Wert anzeigen (experimentell)",
     "suggested_price_note": "Sucht außerdem automatisch nach normalen, magischen und seltenen Gegenständen.",
-    "suggested_price_overlay": "Wird für das Preis-Overlay benötigt.",
+    "suggested_price_overlay": "Wird für das Appraiser-Overlay benötigt.",
     "estimate_warning": "Der geschätzte Wert ist experimentell, verlass dich nicht vollständig darauf. Wenn die falschen Modifikatoren ausgewählt sind oder der Wert falsch aussieht, erstelle ein GitHub-Issue mit dem Text des Gegenstands.",
     "report_estimate": "Issue erstellen",
     "show_seller": "Verkäufer anzeigen",
@@ -600,13 +600,13 @@
   },
   "price_overlay": {
     "name": "Appraiser-Overlay",
-    "enabled": "Preis-Overlay aktivieren",
-    "needs_switch": "Schalte auf der Seite Appraiser-Overlay \"Preis-Overlay aktivieren\" ein.",
+    "enabled": "Appraiser-Overlay aktivieren",
+    "needs_switch": "Schalte auf der Seite Appraiser-Overlay \"Appraiser-Overlay aktivieren\" ein.",
     "alternative": "Alternative Lager- und Expeditions-Preisprüfung nutzen",
     "alternative_note": "Preist nur die Stash-Gegenstände, die du anklickst, nachdem du den Preis-Modus geklickt hast, statt den ganzen Tab auf einmal. Bei Expedition brauchen nur Gemmen ohne bekannten Preis einen Klick. Bewege die Maus einen Moment nicht, wenn du einen Gegenstand anklickst.",
     "keep_still": "Bewege die Maus einen Moment nicht, wenn du einen Gegenstand anklickst.",
     "open_price_check": "Preisprüfung öffnen",
-    "estimate_needed": "Schalte den geschätzten Wert ein. Das Preis-Overlay braucht ihn, um Gegenstände zu bepreisen.",
+    "estimate_needed": "Schalte den geschätzten Wert ein. Das Appraiser-Overlay braucht ihn, um Gegenstände zu bepreisen.",
     "estimate_turn_on": "Einschalten",
     "log_needed": "Erlaube das Lesen der Client.txt, damit Kalandra weiß, wann du dein Versteck betrittst.",
     "log_needed_xp": "Erlaube das Lesen der Client.txt, damit Kalandra deine XP verfolgen kann.",
