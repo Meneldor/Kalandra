@@ -232,6 +232,13 @@
     "gem_metagem": "Meta Gem",
     "map_fragment": "Map Fragment"
   },
+  "dps_range": {
+    "dps": "DPS",
+    "current": "Current",
+    "average": "Avg",
+    "min": "Min",
+    "max": "Max"
+  },
   "filters": {
     "selected_some": "{0} of {1}, stats",
     "selected_none": "Stats ignored",
@@ -521,6 +528,7 @@
     "use_tooltip_always": "hover",
     "use_tooltip_off": "off",
     "always_show_tier": "Always show tier",
+    "show_dps_range": "Show DPS range of weapons",
     "show_item_links": "Show buttons that open the item on other sites",
     "default_listing": "Default listing type",
     "default_currency": "Default buyout currency",

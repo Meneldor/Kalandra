@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { reactive } from "vue";
+import { nextTick, reactive } from "vue";
 import { FakeDocument, FakeInput } from "@specs/fake-input";
 import {
   createApp,
@@ -100,6 +100,25 @@ it("stores the private league without the spaces around it", async () => {
 
   await field.leave();
   expect(field.value).toBe("Our League (PL12345)");
+});
+
+it("turns the DPS range of weapons on and off again", async () => {
+  const box = present(
+    descendants(body).find(
+      (node) =>
+        node.tag === "button" &&
+        descendants(node).some(
+          ({ text }) => text === "Show DPS range of weapons",
+        ),
+    ),
+  );
+  const click = box.props.onClick as () => void;
+
+  click();
+  expect(widget().showDpsRange).toBe(true);
+  await nextTick();
+  click();
+  expect(widget().showDpsRange).toBe(false);
 });
 
 describe("the delays", () => {

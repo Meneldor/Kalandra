@@ -72,6 +72,8 @@ export interface PriceCheckWidget extends Widget {
   listingType: DefaultListingType;
   /** Whether the price check has buttons that open the item on other sites. Exiled Exchange 2 has it by this name. */
   showItemCheck: boolean;
+  /** Whether a weapon shows the DPS that a Divine Orb can give it. */
+  showDpsRange: boolean;
   initialDelay: number;
   suggestedPrice: boolean;
   /** Whether Kalandra reads the game window at a key press to price the rewards of an Expedition Remnant. */

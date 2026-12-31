@@ -195,7 +195,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 85,
+  configVersion: 86,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -997,6 +997,13 @@ export function upgradeConfig(_config: Config): Config {
     config.fontFamily ??= "fontin";
     config.theme ??= "slate";
     config.configVersion = 85;
+  }
+
+  if (config.configVersion < 86) {
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") widget.showDpsRange ??= false;
+    }
+    config.configVersion = 86;
   }
 
   return config as Config;

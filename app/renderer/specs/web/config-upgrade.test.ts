@@ -1097,6 +1097,20 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([undefined, true])(
+    "leaves the DPS range of weapons off in a version 85 config, and keeps it at %s",
+    (saved) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(priceCheckOf(config).showDpsRange).toBe(false);
+      Object.assign(priceCheckOf(config), { showDpsRange: saved });
+      config.configVersion = 85;
+
+      const upgraded = upgrade(asSaved(config));
+
+      expect(priceCheckOf(upgraded).showDpsRange).toBe(saved ?? false);
+    },
+  );
+
   const withoutAppraiser = ({ widgets }: Config) =>
     widgets.filter((widget) => widget.wmType !== "appraiser");
 

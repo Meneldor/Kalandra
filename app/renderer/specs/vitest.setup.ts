@@ -153,6 +153,7 @@ export function priceCheckWidgetMock(
     wmZorder: "exclusive",
     wmFlags: ["hide-on-blur", "menu::skip"],
     savedAugments: {},
+    showDpsRange: false,
     ...settings,
   };
 }

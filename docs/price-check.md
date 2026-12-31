@@ -89,15 +89,14 @@ Each stat row has:
   a normal or unidentified item, and a flask, relic or wombgift that is not unique. Kalandra takes 0% for a tablet
   that is not unique, the Charm Slots stat, a magic item you cannot modify and a unique's stat at its best roll.
   Right-click a field to clear it, and press `Enter` in a field to search,
-- a tag that names where the stat comes from (**explicit**, **implicit**, **pseudo** for a
-  [pseudo stat](/quick-start#terms), **Augment** and others), and **Tier 1** or **Tier 2** for a modifier of that
-  tier. **Always show tier** shows every tier,
-- **Q 20%** on armour, evasion, energy shield and DPS filters of an item whose quality you can still raise, a unique
-  too: the value is for the item at 20% quality, or at its own quality when that is higher,
+- a tag that names where the stat comes from (**explicit**, **implicit**, **pseudo** for a [pseudo stat](/quick-start#terms), **Augment** and others), and **Tier 1** or **Tier 2** for a modifier of that tier. **Always show tier** shows every tier,
+- **Q 20%** on armour, evasion, energy shield and DPS filters of an item whose quality you can still raise, a unique too: the value is for the item at 20% quality, or at its own quality when that is higher,
 - a crossed eye icon on a filter that Kalandra hid. Point at it to read why.
 
 Under the stats, **Collapse** hides the stat list, and **Hidden** (**Explicit** for a Waystone) switches the list to
 the filters Kalandra hid as less useful, such as the one that leaves Trarthan Cannons out of a crossbow search. With **Mods** on, pointing at a filter shows the modifiers it comes from. A unique weapon has its DPS, **Attacks per Second** and **Critical Hit Chance** filters turned off at first, and unique armour its armour, evasion, energy shield, block and runic ward filters, since augments change these values too. Those that no roll of the unique changes are under **Hidden**.
+
+With **Show DPS range of weapons** on, a line under the stats shows a weapon's **Current** DPS and the **Min**, **Avg** and **Max** that Divine Orbs can give it within the tiers of its modifiers. **Avg** has each modifier at the middle of its range, which is the average result of a Divine Orb. The line counts physical and elemental damage, at 20% quality as the DPS filters do. Fractured modifiers and augments keep their values. A weapon whose DPS a Divine Orb cannot change, such as a corrupted one, has no such line.
 
 ## Search
 
@@ -240,6 +239,7 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Show buttons that open the item on other sites** | off | Adds the **wiki**, **poedb**, **filterblade** and **CoE** buttons of [Item info](/item-info#buttons) at the bottom of the window. |
 | **Default all filters to enabled** | off | Turns on every stat filter at the start. |
 | **Always show tier** | off | Shows the tier of every modifier, not only tiers 1 and 2. |
+| **Show DPS range of weapons** | off | Shows the lowest, average and highest DPS that Divine Orbs can give a weapon. See [Filters](#filters). |
 | **Use my browser's sign-in to the trade site** | on | Sends Kalandra's searches through its extension in your own browser when you are signed in to `pathofexile.com` there, also those of [the appraiser](/stash-prices#price-a-whole-tab). The trade site then allows more searches, and counts them for your account. Your browser adds the sign-in by itself, and Kalandra never gets, reads or stores its cookie, session or token. Below it, the page shows whether a browser is connected. |
 | **Enable builtin browser** | off | Opens **Trade** in the [built-in browser](#built-in-browser). |
 | **Show indication on collapsed listings** | off | Off, the trade site shows one listing per seller. On, Kalandra gets every listing, groups each seller's listings itself and shows `× N`, which can send more requests. |

@@ -6,7 +6,7 @@
 471 app/renderer/src/assets/data/index.ts
 1578 app/renderer/src/parser/Parser.ts
 355 app/renderer/src/parser/stat-translations.ts
-1033 app/renderer/src/web/Config.ts
+1040 app/renderer/src/web/Config.ts
 563 app/renderer/src/web/background/Prices.ts
 368 app/renderer/src/web/item-search/WidgetItemSearch.vue
 381 app/renderer/src/web/overlay/OverlayWindow.vue
@@ -14,7 +14,7 @@
 309 app/renderer/src/web/price-check/CheckedItem.vue
 410 app/renderer/src/web/price-check/PriceCheckWindow.vue
 602 app/renderer/src/web/price-check/filters/FilterModifier.vue
-433 app/renderer/src/web/price-check/filters/FiltersBlock.vue
+436 app/renderer/src/web/price-check/filters/FiltersBlock.vue
 438 app/renderer/src/web/price-check/filters/create-item-filters.ts
 848 app/renderer/src/web/price-check/filters/create-stat-filters.ts
 457 app/renderer/src/web/price-check/filters/pseudo/index.ts

@@ -31,6 +31,7 @@ export function priceCheckDefault(): PriceCheckWidget {
     defaultCurrency: null,
     listingType: "securable",
     showItemCheck: false,
+    showDpsRange: false,
     initialDelay: 48,
     suggestedPrice: true,
     expeditionPrices: false,

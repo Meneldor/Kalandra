@@ -103,6 +103,9 @@
     <ui-checkbox class="mb-4" v-model="alwaysShowTier">{{
       t(":always_show_tier")
     }}</ui-checkbox>
+    <ui-checkbox class="mb-4" v-model="showDpsRange">{{
+      t(":show_dps_range")
+    }}</ui-checkbox>
 
     <browser-link-setting :config="config" />
     <built-in-browser-setting :config="config" />
@@ -271,6 +274,7 @@ export default defineComponent({
         () => configWidget.value,
         "alwaysShowTier",
       ),
+      showDpsRange: configModelValue(() => configWidget.value, "showDpsRange"),
       initialDelay: computed(() => configWidget.value.initialDelay),
       setInitialDelay: numberSetter(() => configWidget.value, "initialDelay", {
         min: 5,

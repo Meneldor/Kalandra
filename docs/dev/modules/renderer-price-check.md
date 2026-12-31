@@ -59,7 +59,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
   false for, and a unique's stat at its best roll. `notCannonFilter` adds a filter with `not` to a crossbow, which the
   search sends in a `not` group. The filter of the empty modifiers (`showHasEmptyModifier`) is on for a magic item in both presets, and off and hidden for a rare one in "Pseudo". `manyModifiersFilter` adds the modifier count of a waystone with eight or more. The option of a stat, such as the notable of `Allocates #`, ends the trade id, and for a stat with `trade.byValue` it is searched as the stat's value (`stat-option.ts`). `pseudo/` adds filters for the trade site's pseudo stats, each
   the sum of several item stats, such as total fire resistance (`filterPseudo` and its `PSEUDO_RULES`), and the item
-  property filters (`filterItemProp`). `addPropertyFilters` (`pseudo/unique-properties.ts`) turns those of a unique off and keeps its modifier filters beside them. The types are in `filters/interfaces.ts`.
+  property filters (`filterItemProp`), whose DPS comes from `weaponDps` (`pseudo/weapon-dps.ts`). `addPropertyFilters` (`pseudo/unique-properties.ts`) turns those of a unique off and keeps its modifier filters beside them. The types are in `filters/interfaces.ts`.
 - `text-keys.ts` builds the `app_i18n.json` key that names a modifier type (`item.mod_added_rune`) or a trade
   category (`item_category.weapon_bow`). The English file has a category text for each trade id in
   `CATEGORY_TO_TRADE_ID` and for no other, which `specs/web/price-check/filters/text-keys.test.ts` checks.
@@ -96,8 +96,8 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
 ### Other parts
 
 - `built-in-browser/`: `BuiltInBrowser.vue` holds the `<webview>`, whose `open(url)` the window calls, and shows above it which site loads, why a load failed with a Retry button, or an error status. `usePageLoad()` in `page-load.ts` follows the web view's events (Electron sends `did-finish-load` after a failed load too) and logs the host and the error.
-- `trends/` (`PriceTrend.vue`, `getDetailsId.ts`, `trade-volume.ts`), `related-items/`, `stack-value/`: the
-  estimate, related items and stack value read from the price file. `getDetailsId` returns the item's query for the
+- `dps-range/`: `DpsRange.vue`, the line under the stats that `showDpsRange` turns on. `dpsRange` runs `weaponDps` with each explicit, implicit, crafted and desecrated value at the ends and the middle of its range, and every other value fixed. The DPS is a product of sums of independent rolls, so the middles give the average result. It returns null for a corrupted, mirrored or sanctified item, and when the lowest and the highest DPS are the same number. A roll above the range that the text shows, as on an old item, counts as the highest one, since the parser widens the range to it.
+- `trends/` (`PriceTrend.vue`, `getDetailsId.ts`, `trade-volume.ts`), `related-items/`, `stack-value/`: the estimate, related items and stack value read from the price file. `getDetailsId` returns the item's query for the
   price file, with a unique's base item as `variant` ([price-service.md](price-service.md#the-price-file-format)).
   For a weapon, armour piece, accessory or quiver that is not unique it returns no query, since no category in
   `namespaceMap.json` holds base types, so the window shows no estimate for it.
@@ -217,7 +217,7 @@ Legacy kinds, once from a reactive item whose stats must stay unchanged. It chec
 count of Legacy rolls that `createTradeRequest` sends, and that its "and" group has each Legacy kind once.
 `pseudo/anointments.test.ts` there names the oils of a real anointed amulet from the oil names in `stats.ndjson`,
 names none for an unknown oil, and checks when its anointment filter is left out of the search.
-`gem-filters.test.ts` there makes the search of a real skill gem, and the item and exchange searches of 3 uncut gems.
+`gem-filters.test.ts` there makes the search of a real skill gem, and the item and exchange searches of 3 uncut gems. `specs/web/price-check/dps-range/` checks the DPS range of real copied weapons against numbers worked out from their texts, and when none shows.
 `specs/web/price-check/item-editor/` checks which editor `getItemEditorType` opens for real copied items, the
 catalyst quality, the catalyst price, the augment tabs and the lists after a language change.
 `specs/web/price-check/trade/pathofexile-trade.test.ts` parses saved listings from `specs/docs/fetchResponses.json`

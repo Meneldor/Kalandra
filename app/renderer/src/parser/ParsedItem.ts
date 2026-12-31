@@ -139,6 +139,7 @@ export function canGainQuality(item: ParsedItem): boolean {
   );
 }
 
-function isLocked(item: ParsedItem): boolean {
+/** Returns whether the item is corrupted, mirrored or sanctified, so that a Divine Orb and most others cannot change it. */
+export function isLocked(item: ParsedItem): boolean {
   return Boolean(item.isCorrupted || item.isMirrored || item.isSanctified);
 }
