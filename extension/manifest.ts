@@ -14,7 +14,7 @@ const FOR_FIREFOX = {
   content_security_policy: { extension_pages: "script-src 'self'" },
   browser_specific_settings: {
     gecko: {
-      id: "extension@kalandra.ashoal.com",
+      id: "link@kalandra.ashoal.com",
       // The first one that shows `data_collection_permissions` when it installs an extension
       strict_min_version: "140.0",
       // The trade site's answers, which the website and the app get

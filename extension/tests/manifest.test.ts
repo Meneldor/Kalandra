@@ -89,7 +89,7 @@ describe("the builds", () => {
     });
     expect(written).toMatchObject({
       browser_specific_settings: {
-        gecko: { id: "extension@kalandra.ashoal.com" },
+        gecko: { id: "link@kalandra.ashoal.com" },
       },
     });
   });

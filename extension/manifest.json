@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Kalandra",
+  "name": "Kalandra Link for PoE 2",
   "description": "Prices the items in your Path of Exile 2 stash tabs on Kalandra's website.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAytUeRbwEZIECt1RnD8H2fMZ2h0F8Kw6tNy2pIQW+uZK+KyWohw5+c638D1ue76/qF08qkDz6cIIlxauHyPt0bn1+ix6m0ntHZsi8eCq2BEMt6itTpujtNqDpvicArWCZSYU9+U4TjT+elwKcEVArC3HmROvEvEZZm4sxFqnSXC+Q+t+W4Fy8Pi03MDYIYGcJGDO2vlsfGi4doXdUd7XmAjmFdiEEBbZGP90xJK19RkMYMuvoIG3H/5TeK7pA5EVUNGRPsXnZ5nh97qeDrYQPP3jt1DSNJ84VBn1CjH15+AZ8isvlRwXZ6SzIEmWVWvCasGVlGMrwLoiV9Yu9oRpkGQIDAQAB",
   "minimum_chrome_version": "120",
