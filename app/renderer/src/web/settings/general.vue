@@ -85,6 +85,9 @@
     <ui-checkbox class="mb-1" v-model="readClientLog">{{
       t(":read_client_log")
     }}</ui-checkbox>
+    <div v-if="isLogMissing" class="italic text-orange-400 mb-1">
+      {{ t(":client_log_missing") }}
+    </div>
     <div class="italic text-gray-500 mb-4">
       {{ t(":client_log_explain") }}
     </div>
@@ -155,6 +158,7 @@ import { configModelValue, configProp, requireWidget } from "./utils";
 import { fontSizeFromInput, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./font-size";
 import { FONTS, THEMES } from "./appearance";
 import { type PreviewKey, settingsDraft } from "./draft";
+import { foundLogProblem } from "@/web/screen-reading/log-problem";
 import { readLogModel } from "@/web/screen-reading/price-overlay";
 import { tradeHost } from "@/web/trade-host";
 import { pathModel } from "@/web/typed-values";
@@ -255,6 +259,9 @@ export default defineComponent({
             .libraryOutputPath || Host.csvFolder.value,
       ),
       readClientLog: readLogModel(() => props.config),
+      isLogMissing: computed(
+        () => foundLogProblem(props.config) === "not-found",
+      ),
     };
   },
 });

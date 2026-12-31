@@ -474,6 +474,7 @@
     "bind_controller": "Enable binding controller buttons",
     "bind_controller_explain": "Adds a controller field beside each hotkey.",
     "read_client_log": "Allow reading of Client.txt file",
+    "client_log_missing": "Client.txt was not found. Some features may not work as expected.",
     "client_log_explain": "Client.txt log file contains debugging info and chat logs. This is used to detect zone changes and player level ups.",
     "auto_save": "Save Kalandra settings automatically",
     "disable_settings_animation": "Disable the settings window sliding animation",

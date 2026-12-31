@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { type ComponentPublicInstance, createSSRApp } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { present } from "@specs/present";
@@ -75,6 +75,41 @@ it("has the settings of the game together, and changes whether the main button b
   expect(page.showOpenWidgets).toBe(false);
   page.showOpenWidgets = true;
   expect(AppConfig().widgets).toMatchObject([{ alwaysShow: true }, {}]);
+});
+
+describe("the warning that Client.txt was not found", () => {
+  const WARNING = "Client.txt was not found";
+
+  /** Renders the page of a draft, over saved settings, after main sent what is wrong with the log. */
+  async function render(
+    problem: "not-found" | "outdated" | null,
+    { saved, draft }: { saved: boolean; draft: boolean },
+  ) {
+    await renderPage();
+    AppConfig().readClientLog = saved;
+    Host.logProblem.value = problem;
+    const config = { ...AppConfig(), readClientLog: draft };
+    const app = createSSRApp(General, { config }).use(plugin);
+    const html = await renderToString(app);
+    Host.logProblem.value = null;
+    return html;
+  }
+
+  it("shows under the setting that lets Kalandra read it", async () => {
+    const html = await render("not-found", { saved: true, draft: true });
+    expect(html).toMatch(
+      new RegExp(`Allow reading of Client.txt[^]*${WARNING}[^]*debugging info`),
+    );
+  });
+
+  it.each([
+    ["main did not look yet, or found the file", null, true, true],
+    ["the file is outdated", "outdated", true, true],
+    ["the user turned the setting off", "not-found", true, false],
+    ["the setting is on but not saved", "not-found", false, true],
+  ] as const)("is not there while %s", async (_, problem, saved, draft) => {
+    expect(await render(problem, { saved, draft })).not.toContain(WARNING);
+  });
 });
 
 it("shows a theme and a font at once, and puts the old ones back without Save", async () => {

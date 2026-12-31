@@ -65,7 +65,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `isFlipOn(config)` there returns whether a currency flip can be checked: with `flipKey` or controller buttons, while the main switch is on.
 - `settings.ts`: `Config.screenReading` holds `key` (F6), `flipKey` (F7, or none when a config from before the `< 82` step uses F7), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
   (false), `showButton` (true, the `< 57` step) and `buttonOnRight` (false, the `< 62` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
-  else F6, or none when the config uses F6 for something else. `ClientLogBox.vue`, also on the Leveling page, asks for `readClientLog`, without which, or the estimated value, the main switch cannot go on, and names the `log-problem` that main sent. `settings-price-overlay.vue` is the
+  else F6, or none when the config uses F6 for something else. `ClientLogBox.vue`, also on the Leveling page, asks for `readClientLog`, without which, or the estimated value, the main switch cannot go on, and names the `log-problem` that main sent, which it reads with `foundLogProblem()` (`log-problem.ts`), as the warning on the General page does. `settings-price-overlay.vue` is the
   page with the hotkey, the button and what else both features share, and `ScreenNoteOption.vue` the note beside
   the settings of each feature.
 
