@@ -758,6 +758,27 @@ describe("OverlayWindow", () => {
       expect(shown.visible).toBe(true);
     });
 
+    it("keeps the window hidden when the game gets the focus back after the overlay closed", async () => {
+      // The library shows its window at each focus of the game, before GameWindow hears of it
+      OverlayController.events.on("focus", () => {
+        (desktop.attached[0].window as OverlayBrowserWindow).showInactive();
+      });
+      const { overlay, shown } = createOverlay();
+      overlay.updateOpts(settings("Path of Exile 2", true));
+      OverlayController.events.emit("focus");
+      overlay.assertOverlayActive();
+      await server.emit("OVERLAY->MAIN::render-state", { shouldShow: false });
+      overlay.assertGameActive();
+      expect(shown.visible).toBe(false);
+
+      OverlayController.events.emit("focus");
+      expect(shown.visible).toBe(false);
+
+      await server.emit("OVERLAY->MAIN::render-state", { shouldShow: true });
+      OverlayController.events.emit("focus");
+      expect(shown.visible).toBe(true);
+    });
+
     it("never hides the window with the setting off", () => {
       const { overlay, shown } = createOverlay();
       overlay.updateOpts(settings("Path of Exile 2", false));

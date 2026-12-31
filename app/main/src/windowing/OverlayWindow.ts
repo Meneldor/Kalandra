@@ -52,6 +52,10 @@ export class OverlayWindow {
       this.assertOverlayActive();
     });
     this.poeWindow.on("active-change", this.handlePoeWindowActiveChange);
+    // The library shows the window at each focus of the game, also after `assertGameActive()` hid it
+    this.poeWindow.on("focus", () => {
+      this.syncWindowVisibility();
+    });
     this.poeWindow.onAttach(this.handleOverlayAttached);
 
     this.server.onEventAnyClient("CLIENT->MAIN::used-recently", (e) => {

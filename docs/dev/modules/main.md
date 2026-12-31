@@ -159,7 +159,7 @@ The entry, the server and the app services, in `app/main/src/`:
   focus. `updateOpts(settings)` reads `overlayKey`, `windowTitle`, `alwaysShowOverlay` and `hideOverlayOnBlur` by name
   (`OverlaySettings`) and attaches the window to the game window. The library hides the window while neither the game
   nor the overlay has the focus. On Windows 11 `OverlayBrowserWindow.hide()` then only makes it transparent and lets clicks through, since Windows animates each window it shows for 200 ms; on Windows 10 it closes it, since a transparent overlay there kept its last picture; with `alwaysShowOverlay` it stays in view on each platform (`staysVisible`). `showTaskbarBeside()` in `taskbar-flag.ts` marks the window once as not full screen (`NonRudeHWND`, through `user32.ts`), since Windows otherwise keeps the taskbar behind the game. `focus` on the window then gives the focus to the game, and `hideFully()` really hides it, also when the game closes. With `hideOverlayOnBlur` main also hides it while the overlay is not active and
-  either the game is not active or the page sent `OVERLAY->MAIN::render-state` with `shouldShow` false. When the game
+  either the game is not active or the page sent `OVERLAY->MAIN::render-state` with `shouldShow` false. It checks that again at each `focus` of `GameWindow`, since the library shows the window then. When the game
   has administrator rights that Kalandra lacks, it shows the error `PoE2 window: no access`. `watchPage()` in
   `page-watch.ts` logs a failed page load, except `ERR_ABORTED`, which a reload causes, and an exit of its renderer
   process. After an exit other than `clean-exit` it reloads the page, at most `MAX_RELOADS` (3) times in a run.
@@ -169,7 +169,7 @@ The entry, the server and the app services, in `app/main/src/`:
   `toggle-overlay` or `undefined` for a key press.
 - `OverlayPlacement.ts`: keeps the overlay over the game window on Windows ([overlay-placement.md](overlay-placement.md)).
 - `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayController.attachByTitle()` to the window titled
-  `windowTitle` in the first settings of a run, which `title` returns: a changed setting needs a restart. It emits `active-change` on its focus and blur. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
+  `windowTitle` in the first settings of a run, which `title` returns: a changed setting needs a restart. It emits `active-change` when `isActive` changes and `focus` at each focus of the game. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
 - `OverlayVisibility.ts`: `OverlayVisibility` hides the overlay's UI when `Alt` is held alone, after 275 ms or
   85 ms while the overlay is interactable, and shows it again on any other key, a key release or a mouse move
   without `Alt`. It sends `MAIN->OVERLAY::visibility`.

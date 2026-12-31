@@ -102,7 +102,7 @@ replaces it with `vi.mock("electron", ...)`.
 - `overlay-window.test.ts` creates `OverlayWindow` with a fake `BrowserWindow` and a fake `OverlayController`. It checks
   the window options on each platform, the menu with and without a dev run, the page it loads, a load and a link that
   fail, the attach to the game window, the focus changes and the focus it names, the overlay key and Escape in the
-  window and in a web view, and Hide overlay on blur, and the page frame it names. It sends `will-navigate` to the page itself, another site, a file and text that is no URL, and `will-attach-webview` with a
+  window and in a web view, and Hide overlay on blur, also when the library shows the window at a focus of the game, and the page frame it names. It sends `will-navigate` to the page itself, another site, a file and text that is no URL, and `will-attach-webview` with a
   preload, a partition and Node.js on, for the trade site and for addresses the check blocks.
 - `web-view.test.ts` checks web views with no attribute and with every one, and requests pages, frames, images and WebSockets through
   `fake-session.ts`, as a web view and as Kalandra's own window. It opens addresses in `fake-web-view.ts` as the page and

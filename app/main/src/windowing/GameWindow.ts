@@ -4,6 +4,8 @@ import { OverlayController, AttachEvent } from "electron-overlay-window";
 
 export class GameWindow extends EventEmitter<{
   "active-change": [isActive: boolean];
+  /** Each focus of the game, also when `isActive` was true before it. */
+  "focus": [];
 }> {
   private _isActive = false;
   private _title: string | undefined;
@@ -38,6 +40,7 @@ export class GameWindow extends EventEmitter<{
     if (this._title === undefined) {
       OverlayController.events.on("focus", () => {
         this.isActive = true;
+        this.emit("focus");
       });
       OverlayController.events.on("blur", () => {
         this.isActive = false;
