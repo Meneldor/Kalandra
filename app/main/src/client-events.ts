@@ -69,11 +69,16 @@ const READERS: { [Name in ClientEventName]: Reader<Name> } = {
   "CLIENT->MAIN::update-host-config": (payload, note) =>
     readHostConfig(payload, note) ?? wrong("it is no object"),
   "CLIENT->MAIN::save-config": (payload) => {
-    const contents = isRecord(payload) ? payload.contents : undefined;
+    if (!isRecord(payload)) return wrong("it is no object");
+    const { contents, isFileUnread } = payload;
     // A config.json that is no config is moved aside at the next start, and the user's settings with it
-    return isText(contents, LONGEST_CONFIG) && configFault(contents) === null
-      ? { contents }
-      : wrong("its contents are no config");
+    if (!isText(contents, LONGEST_CONFIG) || configFault(contents) !== null) {
+      return wrong("its contents are no config");
+    }
+    if (isFileUnread === undefined) return { contents };
+    return isFileUnread === true
+      ? { contents, isFileUnread }
+      : wrong("isFileUnread is not true");
   },
   "CLIENT->MAIN::config-repaired": () => undefined,
   "CLIENT->MAIN::used-recently": (payload) =>

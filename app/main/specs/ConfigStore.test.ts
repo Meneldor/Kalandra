@@ -35,9 +35,15 @@ class FakeServer implements ServerEvents {
   };
 
   saveConfig(contents: string) {
-    const payload: IpcEventPayload<"CLIENT->MAIN::save-config"> = {
-      contents,
-    };
+    this.emitSave({ contents });
+  }
+
+  /** Saves the settings of a page that got no config.json, since the read of it failed. */
+  saveUnread(contents: string) {
+    this.emitSave({ contents, isFileUnread: true });
+  }
+
+  private emitSave(payload: IpcEventPayload<"CLIENT->MAIN::save-config">) {
     this.bus.emit("CLIENT->MAIN::save-config", payload);
   }
 
@@ -346,7 +352,7 @@ describe("ConfigStore", () => {
       const store = createStore(lockedFiles(Infinity));
 
       const { problem } = await store.load();
-      server.saveConfig(STEP_1);
+      server.saveUnread(STEP_1);
 
       expect(problem).toMatchObject({
         reason: "unreadable",
@@ -583,7 +589,7 @@ describe("ConfigStore", () => {
         message: BUSY,
       },
     });
-    server.saveConfig(STEP_2);
+    server.saveUnread(STEP_2);
 
     expect((await store.load()).contents).toBe(STEP_1);
     expect(logger.history).toContain(
@@ -592,18 +598,47 @@ describe("ConfigStore", () => {
     expect(
       server.sent.filter((e) => e.name === "MAIN->CLIENT::config-changed"),
     ).toEqual([
-      { name: "MAIN->CLIENT::config-changed", payload: { contents: STEP_2 } },
+      {
+        name: "MAIN->CLIENT::config-changed",
+        payload: { contents: STEP_2, isFileUnread: true },
+      },
     ]);
   });
 
-  it("saves again once a later read of config.json succeeds", async () => {
-    await saveOnDisk(STEP_1);
-    const store = createStore(busyFiles(1));
+  describe("with a page that could not read config.json and one that could", () => {
+    const REFUSED = "warn [ConfigStore] Did not save the config";
 
-    expect((await store.load()).problem).not.toBeNull();
-    expect(await store.load()).toEqual({ contents: STEP_1, problem: null });
-    server.saveConfig(STEP_2);
+    it("never replaces the file with the settings of the first, also after the other read it", async () => {
+      await saveOnDisk(STEP_1);
+      const store = createStore(busyFiles(1));
 
-    expect((await store.load()).contents).toBe(STEP_2);
+      expect((await store.load()).problem).not.toBeNull();
+      expect(await store.load()).toEqual({ contents: STEP_1, problem: null });
+      server.saveUnread(STEP_2);
+
+      expect((await store.load()).contents).toBe(STEP_1);
+      expect(await readOnDisk("config.json")).toBe(STEP_1);
+      expect(logger.history).toContain(REFUSED);
+    });
+
+    it("saves the settings of the other, whichever of them started last", async () => {
+      await saveOnDisk(STEP_1);
+      let isBusy = false;
+      const free = busyFiles(0);
+      const store = createStore({
+        ...free,
+        readFile: async (file) =>
+          await (isBusy ? busyFiles(1) : free).readFile(file),
+      });
+
+      expect((await store.load()).contents).toBe(STEP_1);
+      isBusy = true;
+      expect((await store.load()).problem).not.toBeNull();
+      server.saveConfig(STEP_2);
+      await store.load();
+
+      expect(await readOnDisk("config.json")).toBe(STEP_2);
+      expect(logger.history).not.toContain(REFUSED);
+    });
   });
 });

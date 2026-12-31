@@ -1,3 +1,4 @@
+import type { SavedConfig } from "./config-problem";
 export interface HostConfig {
   shortcuts: ShortcutAction[];
   controllerActions: Array<import("./hotkeys").ControllerAction>;
@@ -157,17 +158,12 @@ type IpcClientIsActive = Event<
   }
 >;
 
-type IpcSaveConfig = Event<"CLIENT->MAIN::save-config", { contents: string }>;
+type IpcSaveConfig = Event<"CLIENT->MAIN::save-config", SavedConfig>;
 
 /** The page replaced a part of the config.json it loaded, so main copies the file before the next save. */
 type IpcConfigRepaired = Event<"CLIENT->MAIN::config-repaired">;
 
-type IpcConfigChanged = Event<
-  "MAIN->CLIENT::config-changed",
-  {
-    contents: string;
-  }
->;
+type IpcConfigChanged = Event<"MAIN->CLIENT::config-changed", SavedConfig>;
 
 type IpcLogEntry = Event<
   "MAIN->CLIENT::log-entry",

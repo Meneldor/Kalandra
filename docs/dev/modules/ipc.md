@@ -25,7 +25,7 @@ neither process's type check reads it. The routes that move the messages are in
 
 | Event | Payload | Sent by | Handled by |
 | --- | --- | --- | --- |
-| `CLIENT->MAIN::save-config` | `contents` | `saveConfig()` in `Config.ts` | `ConfigStore` |
+| `CLIENT->MAIN::save-config` | `contents`, `isFileUnread?` | `saveConfig()` in `Config.ts` | `ConfigStore` |
 | `CLIENT->MAIN::config-repaired` | none | `readableConfig()` in `readable-config.ts`, when it replaced a part of the saved config | `ConfigStore`, which copies the file before the next save ([config.md](config.md#public-contract)) |
 | `CLIENT->MAIN::update-host-config` | `HostConfig` | `pushHostConfig()` in `Config.ts` | `passHostConfig()` in `host-config.ts` |
 | `CLIENT->MAIN::used-recently` | `isOverlay` | `OverlayWindow.vue`, on mount and on focus; `server.ts`, for the one client left after a close | `server.ts` (the last active client), `OverlayWindow` |
@@ -34,7 +34,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `CLIENT->MAIN::write-data` | `action`: `log-item` with `text`; `session` with `start: true`, `name` and `header`, or `start: false`; `client-log-event` with `data` | `WidgetLibrary.vue` (through `library/session.ts`), `SingleItemSession.vue`, `client-log.ts` | `FileWriter` |
 | `MAIN->CLIENT::item-text` | `target`, `clipboard`, `item?`, `position`, `focusOverlay` | `Shortcuts` (`copy-item`), to the last active client | `PriceCheckWindow.vue`, `WidgetItemCheck.vue`, `hotkeyable-actions.ts`, `SingleItemSession.vue` |
 | `MAIN->CLIENT::widget-action` | `target` | `Shortcuts` (`trigger-event`) | `WidgetTimer.vue`, `useScreenReader()` |
-| `MAIN->CLIENT::config-changed` | `contents` | `ConfigStore` | `initConfig()` in `Config.ts` |
+| `MAIN->CLIENT::config-changed` | `contents`, `isFileUnread?` | `ConfigStore` | `initConfig()` in `Config.ts` |
 | `MAIN->CLIENT::log-entry` | `message` | `Logger.write()`; `server.ts` sends the history, the last 1000 entries, to a new client | `Host` (`Host.logs`, the last 1000 lines, cleared when the socket opens) |
 | `MAIN->CLIENT::updater-state` | `UpdateInfo` | `AppUpdater`; `server.ts` sends the current state to a new client | `Host` (`Host.updateInfo`) |
 | `MAIN->CLIENT::last-area` | `line`, from before main followed the log | `GameLogWatcher` | `useScreenReader()`, `handleLastArea()` of the client log |
@@ -145,6 +145,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 - `ConfigProblem` is the `configProblem` of `HostState`, kept out of `types.ts` for the same reason. It says why
   `contents` is `null` although `config.json` exists: reason `unreadable` with the `file` path and the read error's
   `message`, or reason `no-config` with the `file` path and the `backup` path main moved the file to.
+- `SavedConfig` is the payload of `save-config` and `config-changed`. `isFileUnread` marks the settings of a page that started without the file.
 
 ## Invariants
 

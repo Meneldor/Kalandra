@@ -43,8 +43,13 @@ const CASES: Record<ClientEventName, { valid: unknown[]; invalid: unknown[] }> =
       invalid: [undefined, null, "config", 5, [CONFIG]],
     },
     "CLIENT->MAIN::save-config": {
-      valid: [{ contents: '{"configVersion":80,"widgets":[]}' }],
+      valid: [
+        { contents: '{"configVersion":80,"widgets":[]}' },
+        { contents: '{"configVersion":80,"widgets":[]}', isFileUnread: true },
+      ],
       invalid: [
+        { contents: '{"configVersion":80,"widgets":[]}', isFileUnread: 1 },
+        { contents: '{"configVersion":80,"widgets":[]}', isFileUnread: false },
         undefined,
         {},
         { contents: 5 },

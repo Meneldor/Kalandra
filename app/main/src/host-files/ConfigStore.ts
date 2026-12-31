@@ -1,6 +1,7 @@
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { ConfigProblem } from "../../../ipc/config-problem";
+import type { IpcEventPayload } from "../../../ipc/types";
 import { app } from "electron";
 import fs from "fs/promises";
 import path from "path";
@@ -106,9 +107,6 @@ export class ConfigStore {
     this.devRun ? "config.dev.json" : "config.json",
   );
 
-  // Set while the last read of the file failed, so the page has the defaults and a save would replace the file
-  private readFailed = false;
-
   // Where the next save first copies the file, set while the page has a repaired config of it
   private repairCopy: string | null = null;
 
@@ -123,11 +121,11 @@ export class ConfigStore {
   ) {
     server.onEventAnyClient("CLIENT->MAIN::save-config", (cfg) => {
       void this.enqueue(async () => {
-        await this.save(cfg.contents);
+        await this.save(cfg);
       }); // save() logs a failed write
       server.sendEventTo("broadcast", {
         name: "MAIN->CLIENT::config-changed",
-        payload: { contents: cfg.contents },
+        payload: cfg,
       });
     });
     server.onEventAnyClient("CLIENT->MAIN::config-repaired", () => {
@@ -142,7 +140,6 @@ export class ConfigStore {
         contents = await this.files.readFile(this.cfgPath);
       } catch (err) {
         if (isMissingFile(err)) {
-          this.readFailed = false;
           const contents = this.devRun ? await this.readUserConfig() : null;
           return { contents, problem: null };
         }
@@ -150,7 +147,6 @@ export class ConfigStore {
       }
       const fault = configFault(contents);
       if (fault) return await this.moveAside(fault);
-      this.readFailed = false;
       return { contents, problem: null };
     });
   }
@@ -184,10 +180,9 @@ export class ConfigStore {
   }
 
   private readFailure(err: unknown): LoadedConfig {
-    this.readFailed = true;
     const message = errorMessage(err);
     this.logger.write(
-      `error [ConfigStore] Failed to read ${this.cfgPath}: ${message}. The page uses the default settings, and no save replaces the file until a read of it succeeds`,
+      `error [ConfigStore] Failed to read ${this.cfgPath}: ${message}. The page uses the default settings, and none of its saves replaces the file`,
     );
     return {
       contents: null,
@@ -205,7 +200,6 @@ export class ConfigStore {
         new Error(`${fault}, and moving it failed: ${errorMessage(err)}`),
       );
     }
-    this.readFailed = false;
     this.logger.write(
       `warn [ConfigStore] ${this.cfgPath} is no config, because ${fault}, so it was moved to ${backup} and the page uses the default settings`,
     );
@@ -245,10 +239,13 @@ export class ConfigStore {
     return await result;
   }
 
-  private async save(contents: string) {
-    if (this.readFailed) {
+  private async save({
+    contents,
+    isFileUnread,
+  }: IpcEventPayload<"CLIENT->MAIN::save-config">) {
+    if (isFileUnread) {
       this.logger.write(
-        `warn [ConfigStore] Did not save the config, because the last read of ${this.cfgPath} failed`,
+        `warn [ConfigStore] Did not save the config of a page that got no ${this.cfgPath}, because the read of it failed`,
       );
       return;
     }

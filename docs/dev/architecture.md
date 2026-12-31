@@ -166,7 +166,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    the window, which is itself an exclusive widget, and then calls `saveConfig()` and `pushHostConfig()`, so main
    writes the file and applies the new settings at once.
 5. `ConfigStore` sends `MAIN->CLIENT::config-changed` to every client, and each client but the one that saved it replaces its config
-   with the one sent. It writes the file after any earlier save, so the last save is the one on disk. In development,
+   with the one sent, unless it comes from a page that could not read the file. It writes the file after any earlier save, so the last save is the one on disk. In development,
    main writes no file.
 
 ## The game data, from patch to parser

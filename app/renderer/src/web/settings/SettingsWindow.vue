@@ -83,6 +83,7 @@
           </button>
         </div>
         <div class="text-gray-100 grow layout-column bg-gray-900">
+          <UnreadConfigNotice />
           <div
             class="grow overflow-y-auto bg-gray-800 rounded-tl"
             @focusout="leaveField"
@@ -127,6 +128,7 @@ import { APP_PATRONS } from "@/assets/data";
 import { Host } from "@/web/background/IPC";
 import type { Widget, WidgetSpec } from "@/web/overlay/interfaces";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
+import UnreadConfigNotice from "./UnreadConfigNotice.vue";
 import SettingsHotkeys from "./hotkeys.vue";
 import SettingsChat from "./chat.vue";
 import SettingsGeneral from "./general.vue";
@@ -210,7 +212,7 @@ export default defineComponent({
       };
     },
   } satisfies WidgetSpec,
-  components: { AppTitleBar },
+  components: { AppTitleBar, UnreadConfigNotice },
   props: {
     config: {
       type: Object as PropType<Widget>,
