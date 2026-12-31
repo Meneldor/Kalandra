@@ -17,6 +17,13 @@
       </li>
       <li class="mb-1">{{ t(":extension_load") }}</li>
     </ol>
+    <a
+      v-if="!isConnected"
+      class="mb-2 inline-block border-b"
+      :href="GUIDE"
+      target="_blank"
+      >{{ t(":extension_guide") }}</a
+    >
     <div class="mb-2 text-gray-500">{{ t(":extension_note") }}</div>
     <browser-link-setting :config="config" />
   </div>
@@ -34,6 +41,10 @@ import { configProp } from "@/web/settings/utils";
 const DOWNLOAD =
   "https://github.com/davidcristian/Kalandra/releases/latest/download/Kalandra-Extension.zip";
 
+/** The website can change its steps without a new version of the app, such as once a browser's store has the extension. */
+const GUIDE =
+  "https://davidcristian.github.io/Kalandra/browser-extension#get-the-extension";
+
 /** Edge opens its own page for it. */
 const EXTENSIONS_PAGE = "chrome://extensions";
 
@@ -47,6 +58,7 @@ export default defineComponent({
       t,
       DOWNLOAD,
       EXTENSIONS_PAGE,
+      GUIDE,
       /** The trade site that the searches use when the extension does not work with it. */
       otherSite: computed(() => (isBrowserSite() ? null : tradeApi().host)),
       isConnected: computed(() => Host.browserLink.value.isConnected),

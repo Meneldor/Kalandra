@@ -207,10 +207,16 @@ describe("the guided setup", () => {
     await show();
     expect(openStep()).toBe("1. The browser extension");
     expect(textOf(body)).toContain("chrome://extensions");
+    const guide = () =>
+      descendants(body).filter(({ props }) =>
+        String(props.href).endsWith("/browser-extension#get-the-extension"),
+      ).length;
+    expect(guide()).toBe(1);
 
     Host.browserLink.value = { ...NO_LINK, isConnected: true };
     await nextTick();
     expect(textOf(body)).not.toContain("chrome://extensions");
+    expect(guide()).toBe(0);
     await click("Next");
     expect(openStep()).toBe("2. Sign in to the trade site");
   });

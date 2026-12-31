@@ -31,6 +31,7 @@ Step 3 is `price-check/LeagueAndAccount.vue`, which the Price check page shows t
   A private league in the copy stays, since the list has none of those and the user may not have saved it yet.
 - **The extension steps follow the trade site.** On a site that does not share its sign-in with the extension (`isBrowserSite()`), such as
   those of Korea and Taiwan, step 1 says so and step 2 shows the built-in browser instead.
+- **Step 1 links the guide on the website,** which has the steps for Firefox and can change without a new version of the app.
 - **Main reports a sign-in only for the sites that the extension works with.** On the others, the steps use what the last **Check** of this
   window found. A change of the trade site or the language clears it, also while a check waits for its answer.
 - **No search without a click.** Only the trade site's answer shows whether a search is signed in, so **Check** sends one: the app's own, then
