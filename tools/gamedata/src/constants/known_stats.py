@@ -177,6 +177,9 @@ SUPPORTED_VALUES: set[int] = {
 # Stats whose values each name one thing, so each matcher also gets the range of names
 NAMED_VALUES: set[int] = {MAGES_LEGACY, VIVISECTION_KEYSTONE}
 
+# Stats that the game describes with a text of its own for each value in an advanced copy
+ADVANCED_VALUES: set[int] = {JEWEL_RING_RADIUS}
+
 STOLEN_MODIFIERS: set[int] = {
     STOLEN_INTO_SPIRIT,
     STOLEN_INTO_ABYSS_MODIFIER,

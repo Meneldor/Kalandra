@@ -147,7 +147,7 @@ inside a value stops the build with a `ValueError`, since `JSON.parse` in the ap
   has `oils`, the English item names of the three oils that anoint the notable, from the game's `BlightCraftingItems`
   rows (`get_blight()` in `src/services/value_converter_service.py`). Each matcher of a stat in `NAMED_VALUES`, whose
   values name things such as gems, has an `advanced` text with the first and last name, such as
-  `Legacy of Gold(Amethyst-Topaz)`. The trade site lists Headhunter's enchantments, such as `When stealing #, ...`, with
+  `Legacy of Gold(Amethyst-Topaz)`. For a stat in `ADVANCED_VALUES`, such as the ring size of Controlled Metamorphosis, it is the game's own text for an advanced copy, from `advanced_mod_stat_descriptions.csd`. The trade site lists Headhunter's enchantments, such as `When stealing #, ...`, with
   one id for all 73 monster modifiers. Each gets a matcher per modifier, with its name and number from the game's tables
   (`src/services/stolen_modifiers.py`), and `trade.byValue`, so that the app searches the number as the stat's value.
   Every language gets the English stat list (`src/services/english_stat_list.py`): the same refs and a stat for every
