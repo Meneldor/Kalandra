@@ -181,6 +181,8 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     realm: "pc-ggg",
     widgets: [priceCheckWidgetMock()],
     fontSize: 12,
+    fontFamily: "fontin",
+    theme: "slate",
     showAttachNotification: true,
     overlayAlwaysClose: false,
     logItems: false,

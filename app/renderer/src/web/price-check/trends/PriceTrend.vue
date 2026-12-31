@@ -69,7 +69,7 @@
             {{ t(":graph_7d") }}
           </div>
         </div>
-        <div v-if="priceData.change" class="w-12 h-8">
+        <div v-if="priceData.change" class="w-12 h-8" :class="$style.graph">
           <vue-apexcharts
             type="area"
             :options="{
@@ -80,9 +80,9 @@
               stroke: {
                 curve: 'smooth',
                 width: 1,
-                colors: ['#a0aec0' /* gray.500 */],
+                colors: ['var(--line)'],
               },
-              fill: { colors: ['#4a5568' /* gray.700 */], type: 'solid' },
+              fill: { colors: ['var(--area)'], type: 'solid' },
               tooltip: { enabled: false },
               plotOptions: { area: { fillTo: 'end' } },
               yaxis: {
@@ -255,5 +255,11 @@ function deltaFromGraph(graphPoints: Array<number | null>) {
   &:hover {
     @apply bg-gray-700;
   }
+}
+
+/* ApexCharts keeps a var() as it is, but turns an rgb() with a var() inside into gray */
+.graph {
+  --line: theme("colors.gray.500");
+  --area: theme("colors.gray.700 / 85%");
 }
 </style>

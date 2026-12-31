@@ -56,7 +56,7 @@
           class="px-3 py-1 leading-none"
           :class="[
             buttonOnRight === side.onRight
-              ? 'bg-gray-600 text-gray-100'
+              ? 'bg-gray-700 text-gray-100'
               : 'bg-gray-900 text-gray-400',
             side.onRight ? 'rounded-r' : 'rounded-l',
           ]"

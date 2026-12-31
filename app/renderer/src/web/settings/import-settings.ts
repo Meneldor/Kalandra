@@ -64,11 +64,14 @@ export function useSettingsImport() {
     try {
       const contents = await Host.importSettings();
       const settingsId = findWidget("settings", AppConfig())?.wmId ?? 0;
-      const { autoSaveSettings } = AppConfig();
+      // Exiled Exchange 2 has none of these
+      const { autoSaveSettings, theme, fontFamily } = AppConfig();
       const imported = convertSettings(contents, settingsId);
       settingsDraft.replace({
         ...imported,
         autoSaveSettings,
+        theme,
+        fontFamily,
         setupShown: true,
       });
       state.value = "loaded";

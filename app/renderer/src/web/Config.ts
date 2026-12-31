@@ -42,6 +42,7 @@ import {
   isFlipOn,
   overlayPrices,
 } from "./screen-reading/price-overlay";
+import type { FontFamily, Theme } from "./settings/appearance";
 import { DEFAULT_FONT_SIZE } from "./settings/font-size";
 import { stashPricesDefault } from "./stash-prices/widget";
 import {
@@ -173,6 +174,8 @@ export interface Config {
   realm: "pc-ggg" | "pc-garena";
   widgets: widget.Widget[];
   fontSize: number;
+  fontFamily: FontFamily;
+  theme: Theme;
   showAttachNotification: boolean;
   overlayAlwaysClose: boolean;
   /** Whether the Library widget can write items to a CSV file. */
@@ -194,7 +197,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 84,
+  configVersion: 85,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -247,6 +250,8 @@ export const defaultConfig = (): Config => ({
   newTradeSite: false,
   realm: "pc-ggg",
   fontSize: DEFAULT_FONT_SIZE,
+  fontFamily: "fontin",
+  theme: "slate",
   widgets: widgetRegistry.widgets.reduce<widget.Widget[]>(
     (widgets, { widget }) => {
       const res: widget.Widget[] = [];
@@ -988,6 +993,12 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 84) {
     config.setupShown ??= false;
     config.configVersion = 84;
+  }
+
+  if (config.configVersion < 85) {
+    config.fontFamily ??= "fontin";
+    config.theme ??= "slate";
+    config.configVersion = 85;
   }
 
   return config as Config;

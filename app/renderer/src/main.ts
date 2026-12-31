@@ -5,6 +5,7 @@ import * as Data from "./assets/data";
 import { initConfig, AppConfig } from "./web/Config";
 import { connectParserSettings } from "./web/parser-settings";
 import { Host } from "./web/background/IPC";
+import { connectAppearance } from "./web/settings/appearance";
 import { connectTradeLists } from "./web/background/TradeData";
 import { startApp } from "./web/startup";
 import { clickWithCtrlOnMac } from "./web/ui/mac-ctrl-click";
@@ -22,6 +23,7 @@ function convertMapCheckMarks() {
 async function start() {
   await initConfig();
   connectParserSettings();
+  connectAppearance();
   connectTradeLists();
   const i18nPlugin = await I18n.init(AppConfig().language);
   await Data.init(AppConfig().language);

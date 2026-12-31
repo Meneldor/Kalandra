@@ -19,12 +19,13 @@ if (!isSettings) openSetupOnce();
 @import url("@fortawesome/fontawesome-free/css/all.min.css");
 @import url("animate.css/animate.css");
 @import url("../assets/font.css");
+@import url("../assets/themes.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 .table-stripped tbody tr:nth-child(odd) {
-  background: #353f52;
+  background: theme("colors.gray.700 / 28%");
 }
 
 #app {

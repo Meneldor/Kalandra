@@ -1024,6 +1024,21 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([
+    [{}, { theme: "slate", fontFamily: "fontin" }],
+    [
+      { theme: "ember", fontFamily: "exo2" },
+      { theme: "ember", fontFamily: "exo2" },
+    ],
+  ])("keeps the look of a version 84 config with %o", (saved, expected) => {
+    const config = asSaved(actual.defaultConfig());
+    Reflect.deleteProperty(config, "theme");
+    Reflect.deleteProperty(config, "fontFamily");
+    Object.assign(config, saved, { configVersion: 84 });
+
+    expect(upgrade(config)).toMatchObject(expected);
+  });
+
   it.each([undefined, false])(
     "shows the credits to a version 80 config, and keeps them at %s",
     (saved) => {

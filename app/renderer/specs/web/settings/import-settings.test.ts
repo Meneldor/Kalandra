@@ -177,6 +177,8 @@ describe("useSettingsImport", () => {
     vi.mocked(Host.importSettings).mockResolvedValueOnce(theirSettings());
     const { state, load } = useSettingsImport();
     const { wmId } = settingsOf(actual.AppConfig());
+    const look = { theme: "midnight", fontFamily: "exo2" } as const;
+    Object.assign(actual.AppConfig(), look);
     await load();
 
     const titles = () => actual.AppConfig().widgets.map((w) => w.wmTitle);
@@ -186,6 +188,7 @@ describe("useSettingsImport", () => {
     expect(settingsOf(copy).wmId).toBe(wmId);
     expect(copy.autoSaveSettings).toBe(true);
     expect(copy.setupShown).toBe(true);
+    expect(copy).toMatchObject(look);
     expect(settingsDraft.isImported.value).toBe(true);
 
     saveSettings(copy, () => {});
