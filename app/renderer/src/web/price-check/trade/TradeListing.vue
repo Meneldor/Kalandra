@@ -108,6 +108,9 @@
     <template #actions>
       <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
       <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
+      <button v-if="errorFix" class="btn" @click="openDefaultBrowser">
+        {{ t("Trade") }} <i class="fas fa-external-link-alt text-xs" />
+      </button>
     </template>
   </ui-error-box>
 </template>
@@ -117,7 +120,11 @@ import { defineComponent, computed, watch, PropType } from "vue";
 import { injectShowBrowser } from "@/web/overlay/injections";
 import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
-import { builtInBrowserLink, searchPage } from "./trade-page";
+import {
+  builtInBrowserLink,
+  defaultBrowserLink,
+  searchPage,
+} from "./trade-page";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
@@ -208,6 +215,9 @@ export default defineComponent({
       getTradePage,
       async openTradeLink() {
         showBrowser(await builtInBrowserLink(getTradePage()));
+      },
+      async openDefaultBrowser() {
+        window.open(await defaultBrowserLink(getTradePage()));
       },
       isGem: computed(
         () => props.item.category && GEM.has(props.item.category),

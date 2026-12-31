@@ -215,7 +215,7 @@ the bottom of the screen, beside the window, turns red while requests wait for a
   shows as **Not recognized modifier**, without a filter.
 - **POE2 language doesn't match Kalandra**: set the same language in the game and in the General settings.
 - **Trade site request failed**: **Retry** sends the search again and **Browser** opens it in the built-in browser.
-  Read [Query is too complex](/complex-query) and [Invalid JSON](/invalid-json) for the two common messages.
+  After [Query is too complex](/complex-query), **Trade** opens it in your default browser. The other common message is [Invalid JSON](/invalid-json).
 - **Failed to load leagues**: read [Failed to load leagues](/failed-load-leagues).
 - For an unidentified unique, the window lists the uniques with that base type. Click the one you have.
 
