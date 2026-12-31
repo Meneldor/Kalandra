@@ -9,7 +9,7 @@
 [**Download**](https://davidcristian.github.io/Kalandra/download) &nbsp;•&nbsp;
 [**Website**](https://kalandra.ashoal.com) &nbsp;•&nbsp;
 [**Docs**](https://davidcristian.github.io/Kalandra/) &nbsp;•&nbsp;
-[**Discord**](https://discord.gg/dT8aFWjYPD)
+[**Discord**](https://kalandra.ashoal.com/discord)
 
 [![Downloads of the latest stable release](https://img.shields.io/github/downloads/davidcristian/Kalandra/latest/Kalandra-Setup-1.1.1.exe)](https://tooomm.github.io/github-release-stats/?username=davidcristian&repository=Kalandra)
 [![Latest stable release](https://img.shields.io/github/v/release/davidcristian/Kalandra?label=latest%20version)](https://github.com/davidcristian/Kalandra/releases/latest)
@@ -85,7 +85,7 @@ Kalandra installs beside both and keeps its settings in its own folder. The
 ## Help
 
 The [FAQ](https://davidcristian.github.io/Kalandra/faq) answers the common questions. For anything else, ask on
-[Discord](https://discord.gg/dT8aFWjYPD).
+[Discord](https://kalandra.ashoal.com/discord).
 
 ## Development
 

@@ -36,7 +36,7 @@ export default defineConfig({
       {
         text: 'Discord',
         color: '#5865F2',
-        link: 'https://discord.gg/dT8aFWjYPD'
+        link: 'https://kalandra.ashoal.com/discord'
       }
     ],
     sidebar: [
